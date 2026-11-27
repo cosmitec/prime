@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prime Academy</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#1f4fd8;--blue-soft:#eaf0ff;--gold:#f5b700;--ink:#1b2433;--mute:#6b7689;--line:#e3e8f0;--bg:#f6f8fb;--card:#fff;--red:#d64545;--green:#1e9e6a}
+@media (prefers-color-scheme:dark){:root{--blue:#6f93ff;--blue-soft:#1d2a4d;--ink:#e8ecf4;--mute:#97a3b8;--line:#2a3347;--bg:#10151f;--card:#171e2b}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.7 "IBM Plex Sans Arabic",Tahoma,Arial,sans-serif}
+body{padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+button,input,select,textarea{font:inherit;color:inherit}
+header{height:64px;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 20px;position:sticky;top:0;z-index:5}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
+.logo b{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--blue);color:#fff;border-bottom:4px solid var(--gold)}
+.who{display:flex;align-items:center;gap:12px;font-weight:500}
+.chip{background:var(--blue-soft);color:var(--blue);border-radius:99px;padding:2px 12px;font-size:13px;font-weight:700}
+.shell{display:grid;grid-template-columns:230px 1fr;min-height:calc(100vh - 64px)}
+nav{background:var(--card);border-inline-end:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:6px}
+nav button{display:flex;align-items:center;gap:12px;border:0;background:none;padding:11px 14px;border-radius:12px;cursor:pointer;color:var(--mute);font-weight:500;text-align:start}
+nav button.on{background:var(--blue-soft);color:var(--blue)}
+nav button:hover:not(.on){background:var(--bg)}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+main{padding:28px;max-width:980px;width:100%}
+h1{font-size:22px;margin:0 0 18px}h3{margin:0 0 10px;font-size:16px}
+.box,.slot,.note{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.note{background:#fff4e6;border-color:#ffd9a8;color:#7a3e00}.note p{margin:2px 0 0}
+@media (prefers-color-scheme:dark){.note{background:#3a2a12;border-color:#5b4220;color:#ffd9a8}}
+.slot{min-height:340px;border-style:dashed;display:grid;place-content:center;text-align:center;color:var(--mute)}
+.slot h2{margin:0;color:var(--ink);font-size:18px}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:9px 18px;font-weight:700;cursor:pointer}
+.btn.gold{background:var(--gold);color:#2b2100}
+.lnk{background:none;border:0;color:var(--red);cursor:pointer;padding:0}
+input,select,textarea{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-width:0}
+textarea{width:100%;min-height:90px;margin-bottom:10px;display:block}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}.row input[type=text],.row input:not([type]){flex:1 1 180px}
+.split{display:grid;grid-template-columns:220px 1fr;gap:16px;align-items:start}
+.list{display:flex;flex-direction:column;gap:8px}
+.gi{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer;text-align:start}
+.gi.on{border-color:var(--blue);background:var(--blue-soft)}.gi small{color:var(--mute)}
+.chat{height:300px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:4px 0 12px}
+.m{background:var(--bg);border-radius:12px;padding:8px 12px;max-width:80%;align-self:flex-start}
+.m.me{background:var(--blue-soft);align-self:flex-end}
+.m small{display:block;color:var(--mute);font-size:12px}
+form.c{display:flex;gap:8px}form.c input{flex:1}
+.empty{color:var(--mute);text-align:center;margin:10px 0}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:520px}
+th,td{text-align:start;padding:9px 8px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:500}
+code{background:var(--bg);border-radius:6px;padding:2px 8px;cursor:pointer;direction:ltr;display:inline-block}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login .box{width:100%;max-width:400px;padding:28px}
+.tabs{display:flex;background:var(--bg);border-radius:12px;padding:4px;margin:16px 0}
+.tabs button{flex:1;border:0;background:none;padding:8px;border-radius:9px;cursor:pointer;color:var(--mute);font-weight:500}
+.tabs button.on{background:var(--card);color:var(--blue);font-weight:700}
+.login input{width:100%;margin-bottom:12px;direction:ltr;text-align:center;letter-spacing:1px}
+.err{color:var(--red);margin:0 0 10px;font-size:14px}
+details summary{cursor:pointer;font-weight:500}
+#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:99px;z-index:9}
+.av{position:relative;width:36px;height:36px;border-radius:50%;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;font-weight:700;overflow:hidden;cursor:pointer;flex:none}
+.av img{width:100%;height:100%;object-fit:cover}.av:focus-within{outline:2px solid var(--blue);outline-offset:2px}
+.sr{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.pa{width:18px;height:18px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-inline-end:4px}
+.fr{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.ch{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:5px 14px;cursor:pointer}
+.ch.on{background:var(--blue-soft);border-color:var(--blue);color:var(--blue);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.grid a{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;color:inherit;text-decoration:none}.grid a:hover{border-color:var(--blue)}.grid small{color:var(--mute)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;z-index:20;padding:16px}
+.mb{background:var(--card);border-radius:16px;width:min(900px,100%);height:min(85vh,100%);display:flex;flex-direction:column;overflow:hidden}
+.mh{display:flex;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}.mb iframe{flex:1;border:0;width:100%}
+.slot{min-height:160px}
+@media (max-width:760px){
+.shell{grid-template-columns:1fr}
+nav{position:fixed;bottom:0;inset-inline:0;flex-direction:row;justify-content:space-around;border-inline-end:0;border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0));z-index:6}
+nav button{flex-direction:column;gap:2px;font-size:12px;padding:6px 8px}
+main{padding:18px 16px 96px}.split{grid-template-columns:1fr}.who .nm{display:none}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ===== الإعدادات =====
+const DOCTOR_PASS = 'prime2026';   // وضع التجربة المحلي فقط (عندما تكون إعدادات Firebase فارغة)
+const FIREBASE_CONFIG = {   // إعدادات مشروع Prime Academy على Firebase
+  apiKey: "AIzaSyA_9vmpE9nO-EIoGG8TP1rTh0-GSb2RF08",
+  authDomain: "eabd-alrahim-e5bb4.firebaseapp.com",
+  projectId: "eabd-alrahim-e5bb4",
+  storageBucket: "eabd-alrahim-e5bb4.firebasestorage.app",
+  messagingSenderId: "590222639430",
+  appId: "1:590222639430:web:44cc8b8f645469012a6547",
+  measurementId: "G-82W9PMYPRF"
+};
+const CLD = {cloud: 'jfwuylur', preset: 'AbdulRahim', dir: 'prime-academy'};   // Cloudinary: الصور والملفات تُرفع داخل prime-academy/doctor و students و files
+const SUPPORT_WA = '';   // رقم واتساب الدعم بصيغة دولية بدون +، مثال: 9647800000000
+const AI = [['ChatGPT', 'https://chatgpt.com/?q='], ['Claude', 'https://claude.ai/new?q='], ['Perplexity', 'https://www.perplexity.ai/search?q=']];
+const TASKS = ['اشرح بشكل مبسط', 'حل خطوة بخطوة', 'لخّص الدرس', 'اكتب أسئلة تدريبية'];
+const RES = [['Khan Academy', 'دروس رياضيات وفيزياء مجانية', 'https://www.khanacademy.org'], ['MIT OpenCourseWare', 'محاضرات هندسية جامعية', 'https://ocw.mit.edu'], ['Wolfram Alpha', 'حل المعادلات والتكاملات', 'https://www.wolframalpha.com'], ['Desmos', 'رسم الدوال بيانياً', 'https://www.desmos.com/calculator'], ['GeoGebra', 'هندسة ورياضيات تفاعلية', 'https://www.geogebra.org'], ['Symbolab', 'حل المسائل بالخطوات', 'https://www.symbolab.com']];
+const K = 'prime_academy_v1', DAY = 864e5;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let db = {groups:[], codes:[], msgs:[], notices:[], files:[], prof:{}}, cloud = false, fs, auth, FB = {}, unsubs = [], aiT = 0;
+const KEY = {groups:'id', codes:'code', msgs:'id', notices:'id', files:'id'};
+try { db = {...db, ...JSON.parse(localStorage.getItem(K) || '{}')}; } catch (e) {}
+let sess = null; try { sess = JSON.parse(localStorage.getItem(K + '_s') || 'null'); } catch (e) {}
+let page = sess && sess.role === 'd' ? 'groups' : 'home', gid = null, err = '', tab = 'student';
+const save = () => { try { localStorage.setItem(K, JSON.stringify(db)); } catch (e) {} };
+const store = () => { try { localStorage.setItem(K + '_s', JSON.stringify(sess)); } catch (e) {} };
+const uid = () => Math.random().toString(36).slice(2, 9);
+const tm = t => new Date(t).toLocaleTimeString('ar-IQ', {hour: '2-digit', minute: '2-digit'});
+const left = c => Math.ceil((c.exp - Date.now()) / DAY);
+const gname = id => (db.groups.find(x => x.id === id) || {}).name || '-';
+const student = () => sess && sess.role === 's' ? db.codes.find(c => c.code === sess.code) : null;
+function genCode() {
+  const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = crypto.getRandomValues(new Uint8Array(8)); let s = '';
+  r.forEach(x => s += a[x % a.length]); return 'PR-' + s.slice(0, 4) + '-' + s.slice(4);
+}
+function toast(t) { const e = document.createElement('div'); e.id = 'toast'; e.textContent = t; document.body.append(e); setTimeout(() => e.remove(), 2200); }
+const P = {
+  home: '<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>', msg: '<path d="M4 5h16v11H9l-5 4z"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 015 .5c0 1.7-2.5 2-2.5 3.5M12 17h.01"/>',
+  group: '<path d="M16 11a3 3 0 100-6 3 3 0 000 6zM8 12a3 3 0 100-6 3 3 0 000 6zM2 20c0-3 3-5 6-5s6 2 6 5M14 15c3 0 6 1.5 6 5"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>', bell: '<path d="M6 17v-6a6 6 0 1112 0v6l2 2H4zM10 21h4"/>'
+};
+const ic = k => `<svg viewBox="0 0 24 24">${P[k]}</svg>`;
+
+function loginView() {
+  const d = tab === 'doctor';
+  return `<div class="login"><div class="box"><div class="logo"><b>P</b>Prime Academy</div>
+  <div class="tabs"><button class="${d ? '' : 'on'}" onclick="tab='student';err='';$('#v').value='';render()">طالب</button><button class="${d ? 'on' : ''}" onclick="tab='doctor';err='';$('#v').value='';render()">دكتور</button></div>
+  <form onsubmit="login(event)">${d && cloud ? '<label for="em">البريد الإلكتروني</label><input id="em" type="email" autocomplete="username" required>' : ''}
+  <label for="v">${d ? (cloud ? 'كلمة المرور' : 'كلمة مرور الدكتور') : 'كود التفعيل'}</label>
+  <input id="v" ${d ? 'type="password" autocomplete="current-password"' : 'placeholder="PR-XXXX-XXXX" autocomplete="off"'} required>
+  ${err ? `<p class="err">${err}</p>` : ''}<button class="btn gold" style="width:100%">${d ? 'دخول' : 'تفعيل ودخول'}</button></form></div></div>`;
+}
+async function login(e) {
+  e.preventDefault(); err = ''; const raw = $('#v').value;
+  try {
+    if (tab === 'doctor') {
+      if (cloud) { await FB.signInWithEmailAndPassword(auth, $('#em').value.trim(), raw); sess = {role: 'd'}; }
+      else if (raw === DOCTOR_PASS) sess = {role: 'd'}; else err = 'كلمة المرور غير صحيحة.';
+      if (sess) page = 'groups';
+    } else {
+      const code = raw.trim().toUpperCase(); let c;
+      if (cloud) { if (!auth.currentUser) await FB.signInAnonymously(auth); const s = await FB.getDoc(FB.doc(fs, 'codes', code)); c = s.exists() ? s.data() : null; }
+      else c = db.codes.find(x => x.code === code);
+      if (!c) err = 'الكود غير صحيح. اكتبه كما وصلك من الدكتور.';
+      else {
+        if (!c.exp) { c = {...c, exp: Date.now() + c.days * DAY}; if (cloud) await FB.updateDoc(FB.doc(fs, 'codes', c.code), {exp: c.exp}); }
+        if (c.exp < Date.now()) err = 'انتهى اشتراك هذا الكود. اطلب كوداً جديداً من الدكتور.';
+        else { const i = db.codes.findIndex(x => x.code === c.code); if (i < 0) db.codes.push(c); else db.codes[i] = c; if (!cloud) save(); sess = {role: 's', code: c.code}; page = 'home'; }
+      }
+    }
+  } catch (x) { console.error(x); err = /auth\//.test(x.code || '') ? 'البريد أو كلمة المرور غير صحيحة.' : 'تعذر الاتصال. حاول مرة أخرى.'; }
+  if (sess) { store(); listen(); } render();
+}
+async function out() {
+  unsubs.forEach(u => u()); unsubs = [];
+  if (cloud && auth.currentUser) { try { await FB.signOut(auth); } catch (e) {} db = {groups:[], codes:[], msgs:[], notices:[], files:[], prof:{}}; }
+  sess = null; store(); gid = null; render();
+}
+function go(p) { page = p; render(); }
+
+const shell = (items, body, who) => `<header><div class="logo"><b>P</b>Prime Academy</div><div class="who">${who}<button class="lnk" style="color:var(--mute)" onclick="out()">خروج</button></div></header>
+<div class="shell"><nav>${items.map(([k, l, i]) => `<button class="${page === k ? 'on' : ''}" onclick="go('${k}')">${ic(i)}${l}</button>`).join('')}</nav><main>${body}</main></div>`;
+const avatar = (src, name) => `<label class="av" title="تغيير الصورة">${src ? `<img src="${esc(src)}" alt="">` : esc((name || '؟').trim()[0])}<input type="file" accept="image/*" class="sr" aria-label="تغيير الصورة" onchange="setAv(this)"></label>`;
+const chat = (g, title) => `<div class="box"><h3>${esc(title)}</h3><div class="chat">${db.msgs.filter(m => m.g === g).map(m => `<div class="m ${m.r === sess.role ? 'me' : ''}"><small>${m.av ? `<img class="pa" src="${esc(m.av)}" alt="">` : ''}${esc(m.n)} (${tm(m.t)})</small>${esc(m.x)}</div>`).join('') || '<p class="empty">لا توجد رسائل بعد. اكتب أول رسالة.</p>'}</div>
+<form class="c" onsubmit="send(event,'${g}')"><input id="mt" placeholder="اكتب رسالة" autocomplete="off" required><button class="btn">إرسال</button></form></div>`;
+const filesBox = g => `<div class="box"><h3>ملفات PDF</h3>${sess.role === 'd' ? `<p><label>رفع ملف جديد: <input type="file" accept="application/pdf" onchange="upPdf(this,'${g}')"></label></p>` : ''}${db.files.filter(f => f.g === g).map(f => `<div class="fr"><span>${esc(f.name)}</span><span><button class="lnk" style="color:var(--blue)" onclick="viewPdf('${f.id}')">عرض</button>${sess.role === 'd' ? ` <button class="lnk" onclick="delFile('${f.id}')">حذف</button>` : ''}</span></div>`).join('') || '<p class="empty">لا توجد ملفات بعد.</p>'}</div>`;
+function send(e, g) {
+  e.preventDefault(); const x = $('#mt').value.trim(); if (!x) return; $('#mt').value = '';
+  const c = student(); put('msgs', {id: uid(), g, r: sess.role, n: c ? c.name : 'الدكتور', av: (c ? c.av : db.prof.av) || '', x, t: Date.now()}); render();
+}
+async function up(file, folder, kind) {
+  const fd = new FormData(); fd.append('file', file); fd.append('upload_preset', CLD.preset); fd.append('folder', folder);
+  const r = await fetch(`https://api.cloudinary.com/v1_1/${CLD.cloud}/${kind}/upload`, {method: 'POST', body: fd}); const j = await r.json();
+  if (!r.ok) throw new Error((j.error && j.error.message) || 'upload'); return j.secure_url;
+}
+async function upPdf(inp, g) {
+  const f = inp.files[0]; if (!f) return;
+  if (f.type !== 'application/pdf') { toast('اختر ملف PDF فقط'); return; } if (f.size > 10e6) { toast('الملف أكبر من 10MB'); return; }
+  toast('جارٍ رفع الملف...');
+  try { const url = await up(f, CLD.dir + '/files/' + g, 'raw'); put('files', {id: uid(), g, name: f.name.replace(/\.pdf$/i, ''), url, t: Date.now()}); render(); toast('تم رفع الملف'); }
+  catch (e) { console.error(e); toast('تعذر رفع الملف. تحقق من إعدادات Cloudinary.'); }
+}
+function viewPdf(id) {
+  const f = db.files.find(x => x.id === id); if (!f) return; const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div class="mb"><div class="mh"><strong>${esc(f.name)}</strong><span><a href="${esc(f.url)}" target="_blank" rel="noopener">فتح في تبويب جديد</a> <button class="lnk" style="color:var(--mute)" onclick="this.closest('.modal').remove()">إغلاق</button></span></div><iframe src="${esc(f.url)}" title="${esc(f.name)}"></iframe></div>`;
+  document.body.append(m);
+}
+async function setAv(inp) {
+  const f = inp.files[0]; if (!f) return; if (f.size > 3e6) { toast('الصورة أكبر من 3MB'); return; }
+  toast('جارٍ رفع الصورة...');
+  try {
+    const d = sess.role === 'd', url = await up(f, CLD.dir + (d ? '/doctor' : '/students/' + sess.code), 'image');
+    if (d) { db.prof = {...db.prof, av: url}; if (cloud) await FB.setDoc(FB.doc(fs, 'settings', 'doctor'), {av: url}, {merge: true}); else save(); }
+    else { const c = student(); c.av = url; if (cloud) await FB.updateDoc(FB.doc(fs, 'codes', c.code), {av: url}); else save(); }
+    render(); toast('تم تحديث الصورة');
+  } catch (e) { console.error(e); toast('تعذر رفع الصورة. تحقق من إعدادات Cloudinary.'); }
+}
+
+const aiBox = () => `<div class="box"><h3>مساعد الذكاء الاصطناعي</h3><p style="margin-top:0;color:var(--mute)">اختر نوع المساعدة، اكتب سؤالك، ثم افتحه في الأداة التي تفضلها.</p>
+<div class="chips">${TASKS.map((t, i) => `<button class="ch ${i === aiT ? 'on' : ''}" onclick="aiT=${i};render()">${t}</button>`).join('')}</div>
+<textarea id="aq" placeholder="مثال: قانون كولوم وتطبيقاته"></textarea><div class="row">${AI.map(([n], i) => `<button class="btn" onclick="askAI(${i})">افتح في ${n}</button>`).join('')}<button class="btn gold" onclick="copyAI()">نسخ السؤال</button></div></div>`;
+function aiQ() { const q = $('#aq').value.trim(); if (!q) { toast('اكتب سؤالك أولاً'); return ''; } return TASKS[aiT] + ': ' + q; }
+function askAI(i) { const q = aiQ(); if (q) window.open(AI[i][1] + encodeURIComponent(q), '_blank', 'noopener'); }
+function copyAI() { const q = aiQ(); if (q && navigator.clipboard) navigator.clipboard.writeText(q).then(() => toast('تم نسخ السؤال')); }
+function openWA() {
+  if (!SUPPORT_WA) { toast('رقم واتساب الدعم لم يُضف بعد'); return; }
+  const c = student(); window.open(`https://wa.me/${SUPPORT_WA}?text=${encodeURIComponent(`مرحباً، أنا ${c.name} (كود ${c.code}) وأحتاج مساعدة في Prime Academy.`)}`, '_blank', 'noopener');
+}
+function studentView(c) {
+  let b;
+  if (page === 'home') {
+    const n = db.notices[0];
+    b = (n ? `<div class="note"><strong>تبليغ من الدكتور</strong><p>${esc(n.x)}</p></div>` : '') + aiBox() +
+      `<h3>مصادر مساعدة إضافية</h3><div class="grid" style="margin-bottom:16px">${RES.map(([t, d, u]) => `<a href="${u}" target="_blank" rel="noopener"><strong>${t}</strong><br><small>${d}</small></a>`).join('')}</div>` +
+      `<section class="slot" id="content-slot"><h2>محتوى المادة</h2><p>هذه المساحة مخصصة للمحتوى. ستظهر هنا المحاضرات عند إضافتها.</p></section>`;
+  } else if (page === 'msgs') {
+    b = '<h1>الرسائل</h1>' + (db.groups.some(x => x.id === c.g) ? filesBox(c.g) + chat(c.g, gname(c.g)) : '<p class="empty">لم تُضف إلى مجموعة بعد. سيضيفك الدكتور قريباً.</p>') +
+      (db.notices.length ? `<div class="box"><h3>التبليغات</h3>${db.notices.map(n => `<p>${esc(n.x)}<br><small style="color:var(--mute)">${new Date(n.t).toLocaleDateString('ar-IQ')}</small></p>`).join('')}</div>` : '');
+  } else {
+    b = `<h1>المساعدة</h1><div class="box"><h3>الدعم الفني</h3><p>تواصل مع الدعم مباشرة عبر واتساب وسنرد عليك.</p><button class="btn gold" onclick="openWA()">تواصل عبر واتساب</button></div>
+    <details class="box"><summary>كيف أجدد اشتراكي؟</summary><p>اطلب كود تفعيل جديد من الدكتور، ثم أدخله عند تسجيل الدخول.</p></details>`;
+  }
+  return shell([['home', 'الرئيسية', 'home'], ['msgs', 'الرسائل', 'msg'], ['help', 'المساعدة', 'help']], b,
+    avatar(c.av, c.name) + `<span class="nm">${esc(c.name)}</span><span class="chip">متبقي ${left(c)} يوم</span>`);
+}
+
+function doctorView() {
+  let b;
+  if (page === 'groups') {
+    const g = db.groups.find(x => x.id === gid);
+    b = `<h1>المجموعات</h1><form class="row" onsubmit="addGroup(event)"><input id="gn" placeholder="اسم المجموعة الجديدة" required><button class="btn">إضافة مجموعة</button></form>
+    <div class="split"><div class="list">${db.groups.map(x => `<button class="gi ${x.id === gid ? 'on' : ''}" onclick="gid='${x.id}';render()">${esc(x.name)}<small>${db.codes.filter(c => c.g === x.id).length} طالب</small></button>`).join('') || '<p class="empty">أنشئ أول مجموعة لتبدأ.</p>'}</div>
+    <div>${g ? filesBox(g.id) + chat(g.id, g.name) : '<p class="empty">اختر مجموعة لعرض رسائلها.</p>'}</div></div>`;
+  } else if (page === 'codes') {
+    const st = c => !c.exp ? `غير مفعّل (${c.days} يوم)` : c.exp < Date.now() ? '<span style="color:var(--red)">منتهي</span>' : `<span style="color:var(--green)">متبقي ${left(c)} يوم</span>`;
+    b = `<h1>أكواد التفعيل</h1>` + (db.groups.length ? `<form class="row" onsubmit="addCode(event)"><input id="cn" placeholder="اسم الطالب" required><select id="cg">${db.groups.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select><input id="cd" type="number" min="1" value="30" style="width:90px" title="مدة الاشتراك بالأيام"><button class="btn">إنشاء كود</button></form>` : '<p class="empty">أنشئ مجموعة أولاً ثم أضف طلابها.</p>') +
+      `<div class="box scroll"><table><tr><th>الطالب<th>الكود<th>المجموعة<th>الحالة<th></tr>${db.codes.map(c => `<tr><td>${esc(c.name)}<td><code onclick="navigator.clipboard&&navigator.clipboard.writeText('${c.code}');toast('تم نسخ الكود')">${c.code}</code><td>${esc(gname(c.g))}<td>${st(c)}<td><button class="lnk" onclick="delCode('${c.code}')">حذف</button>`).join('') || ''}</table>${db.codes.length ? '' : '<p class="empty">لا توجد أكواد بعد.</p>'}</div>`;
+  } else if (page === 'notes') {
+    b = `<h1>التبليغات</h1><div class="box"><form onsubmit="addNote(event)"><textarea id="nt" placeholder="اكتب التبليغ الذي سيظهر لكل الطلاب" required></textarea><button class="btn">إرسال التبليغ</button></form></div>` +
+      (db.notices.map(n => `<div class="box"><p style="margin:0 0 6px">${esc(n.x)}</p><small style="color:var(--mute)">${new Date(n.t).toLocaleDateString('ar-IQ')}</small> <button class="lnk" onclick="delNote('${n.id}')">حذف</button></div>`).join('') || '<p class="empty">لم تُرسل تبليغات بعد.</p>');
+  }
+  return shell([['groups', 'المجموعات', 'group'], ['codes', 'أكواد التفعيل', 'key'], ['notes', 'التبليغات', 'bell']], b, avatar(db.prof.av, 'د') + '<span class="nm">لوحة الدكتور</span>');
+}
+function put(c, o) {
+  const k = KEY[c], i = db[c].findIndex(x => x[k] === o[k]);
+  if (i < 0) (c === 'msgs' || c === 'groups' ? db[c].push(o) : db[c].unshift(o)); else db[c][i] = o;
+  if (cloud) FB.setDoc(FB.doc(fs, c, String(o[k])), o).catch(e => { console.error(e); toast('تعذر الحفظ. تحقق من الاتصال والصلاحيات.'); }); else save();
+}
+function del(c, id) {
+  db[c] = db[c].filter(x => x[KEY[c]] !== id);
+  if (cloud) FB.deleteDoc(FB.doc(fs, c, String(id))).catch(e => { console.error(e); toast('تعذر الحذف.'); }); else save();
+}
+function addGroup(e) { e.preventDefault(); const g = {id: uid(), name: $('#gn').value.trim(), t: Date.now()}; $('#gn').value = ''; gid = g.id; put('groups', g); render(); }
+function addCode(e) {
+  e.preventDefault(); const o = {code: genCode(), name: $('#cn').value.trim(), g: $('#cg').value, days: Math.max(1, +$('#cd').value || 30), exp: 0, t: Date.now()};
+  $('#cn').value = ''; put('codes', o); render();
+}
+function delCode(c) { if (confirm('حذف هذا الكود؟ سيفقد الطالب الدخول.')) { del('codes', c); render(); } }
+function addNote(e) { e.preventDefault(); const x = $('#nt').value.trim(); $('#nt').value = ''; put('notices', {id: uid(), x, t: Date.now()}); render(); toast('تم إرسال التبليغ'); }
+function delNote(id) { del('notices', id); render(); }
+function delFile(id) { if (confirm('حذف هذا الملف من المجموعة؟')) { del('files', id); render(); } }
+
+function listen() {
+  unsubs.forEach(u => u()); unsubs = []; if (!cloud || !sess) return;
+  const C = n => FB.collection(fs, n), desc = (a, b) => (b.t || 0) - (a.t || 0), asc = (a, b) => (a.t || 0) - (b.t || 0);
+  const on = (q, key, sort) => unsubs.push(FB.onSnapshot(q, s => { const l = s.docs.map(d => d.data()); db[key] = sort ? l.sort(sort) : l; render(); }, e => console.error(key, e)));
+  on(C('notices'), 'notices', desc);
+  if (sess.role === 'd') { on(C('groups'), 'groups', asc); on(C('codes'), 'codes', desc); on(C('msgs'), 'msgs', asc); on(C('files'), 'files', desc); }
+  else {
+    const c = student(), q = n => FB.query(C(n), FB.where('g', '==', c.g));
+    on(q('msgs'), 'msgs', asc); on(q('files'), 'files', desc); on(FB.query(C('groups'), FB.where('id', '==', c.g)), 'groups');
+    unsubs.push(FB.onSnapshot(FB.doc(fs, 'codes', c.code), s => { db.codes = s.exists() ? [s.data()] : []; render(); }));   // يتحقق من الاشتراك لحظياً
+  }
+  unsubs.push(FB.onSnapshot(FB.doc(fs, 'settings', 'doctor'), s => { db.prof = s.exists() ? s.data() : {}; render(); }));
+}
+async function boot() {
+  if (FIREBASE_CONFIG.apiKey) {
+    $('#app').innerHTML = '<p class="empty" style="margin-top:40vh">جارٍ الاتصال...</p>';
+    try {
+      const B = 'https://www.gstatic.com/firebasejs/10.12.2/';
+      const [a, f, u] = await Promise.all([import(B + 'firebase-app.js'), import(B + 'firebase-firestore.js'), import(B + 'firebase-auth.js')]);
+      const app = a.initializeApp(FIREBASE_CONFIG); fs = f.getFirestore(app); auth = u.getAuth(app); FB = {...f, ...u};
+      await auth.authStateReady(); cloud = true;
+      if (sess && sess.role === 'd' && !(auth.currentUser && !auth.currentUser.isAnonymous)) sess = null;
+      if (sess && sess.role === 's') { const s = await FB.getDoc(FB.doc(fs, 'codes', sess.code)); if (s.exists()) db.codes = [s.data()]; else sess = null; }
+      store(); listen();
+    } catch (e) {
+      console.error(e); $('#app').innerHTML = '<div class="login"><div class="box"><p class="err">تعذر الاتصال بقاعدة البيانات. تحقق من الإنترنت وإعدادات Firebase.</p><button class="btn" onclick="location.reload()">إعادة المحاولة</button></div></div>'; return;
+    }
+  }
+  render();
+}
+function render() {
+  const c = student();
+  if (sess && sess.role === 's' && (!c || c.exp < Date.now())) { err = c ? 'انتهى اشتراكك. اطلب كوداً جديداً من الدكتور.' : 'هذا الكود لم يعد متاحاً.'; sess = null; store(); unsubs.forEach(u => u()); unsubs = []; }
+  const a = document.activeElement, keep = {};
+  document.querySelectorAll('#app input[id],#app textarea[id],#app select[id]').forEach(n => { if (n.type !== 'file') keep[n.id] = n.value; });
+  $('#app').innerHTML = !sess ? loginView() : sess.role === 'd' ? doctorView() : studentView(c);
+  for (const id in keep) { const n = document.getElementById(id); if (n) n.value = keep[id]; }
+  if (a && a.id) { const n = document.getElementById(a.id); if (n && n.focus) n.focus(); }
+  const ch = $('.chat'); if (ch) ch.scrollTop = ch.scrollHeight;
+}
+boot();
+</script>
+</body>
+</html>
