@@ -78,7 +78,12 @@ nav{position:fixed;bottom:0;inset-inline:0;flex-direction:row;justify-content:sp
 nav button{flex-direction:column;gap:2px;font-size:12px;padding:6px 8px}
 main{padding:18px 16px 96px}.split{grid-template-columns:1fr}.who .nm{display:none}
 }
+.bdg{margin-inline-start:auto;background:var(--red);color:#fff;border-radius:99px;font-size:11px;min-width:20px;height:20px;display:grid;place-items:center;padding:0 6px;font-weight:700}
 </style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1f4fd8">
+<script>window.OneSignalDeferred = window.OneSignalDeferred || [];</script>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 </head>
 <body>
 <div id="app"></div>
@@ -95,6 +100,7 @@ const FIREBASE_CONFIG = {   // إعدادات مشروع Prime Academy على Fi
   measurementId: "G-82W9PMYPRF"
 };
 const CLD = {cloud: 'jfwuylur', preset: 'AbdulRahim', dir: 'prime-academy'};   // Cloudinary: الصور والملفات تُرفع داخل prime-academy/doctor و students و files
+const ONESIGNAL_APP_ID = 'db75ddad-5514-43ad-ad6d-6becd578c6a7';   // معرّف التطبيق من لوحة OneSignal (Settings > Keys & IDs). اتركه فارغاً لتعطيل الإشعارات الفورية
 const SUPPORT_WA = '';   // رقم واتساب الدعم بصيغة دولية بدون +، مثال: 9647800000000
 const AI = [['ChatGPT', 'https://chatgpt.com/?q='], ['Claude', 'https://claude.ai/new?q='], ['Perplexity', 'https://www.perplexity.ai/search?q=']];
 const TASKS = ['اشرح بشكل مبسط', 'حل خطوة بخطوة', 'لخّص الدرس', 'اكتب أسئلة تدريبية'];
@@ -126,6 +132,33 @@ const P = {
   key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>', bell: '<path d="M6 17v-6a6 6 0 1112 0v6l2 2H4zM10 21h4"/>'
 };
 const ic = k => `<svg viewBox="0 0 24 24">${P[k]}</svg>`;
+
+// ===== الإشعارات الفورية (OneSignal) =====
+let pushState = 'off', ready = false, bound = '', fresh = {};   // pushState: off | unsupported | default | granted | denied
+const OS = fn => { if (!ONESIGNAL_APP_ID) return; window.OneSignalDeferred = window.OneSignalDeferred || []; window.OneSignalDeferred.push(async O => { try { await fn(O); } catch (e) { console.error('OneSignal', e); } }); };
+OS(async O => {
+  await O.init({appId: ONESIGNAL_APP_ID, serviceWorkerPath: 'OneSignalSDKWorker.js', notifyButton: {enable: false}, allowLocalhostAsSecureOrigin: true});
+  const sync = () => { pushState = !O.Notifications.isPushSupported() ? 'unsupported' : O.Notifications.permission ? 'granted' : (window.Notification && Notification.permission === 'denied' ? 'denied' : 'default'); if (ready) render(); };
+  O.Notifications.addEventListener('permissionChange', sync);
+  O.Notifications.addEventListener('click', e => { const p = e.notification.additionalData && e.notification.additionalData.page; if (p && sess && sess.role === 's') go(p); });
+  sync();
+});
+function pushBind() {   // يربط جهاز الطالب بكوده ومجموعته ليصله تبليغ مجموعته فقط
+  const c = student(); if (!c) return; const key = c.code + '|' + c.g; if (bound === key) return; bound = key;
+  OS(async O => { await O.login(c.code); O.User.addTags({role: 'student', group: c.g}); });
+}
+function pushUnbind() { if (!bound) return; bound = ''; OS(async O => { await O.logout(); }); }
+function enablePush() { OS(async O => { await O.Notifications.requestPermission(); }); }
+const pushCard = () => !ONESIGNAL_APP_ID || pushState === 'off' || pushState === 'granted' ? '' :
+  pushState === 'unsupported' ? '<div class="note"><strong>الإشعارات غير متاحة في هذا المتصفح</strong><p>على الآيفون: افتح الموقع من Safari ثم مشاركة &larr; إضافة إلى الشاشة الرئيسية، وافتحه من الأيقونة وفعّل الإشعارات.</p></div>' :
+  pushState === 'denied' ? '<div class="note"><strong>الإشعارات محظورة</strong><p>فعّلها من إعدادات المتصفح (أيقونة القفل بجانب عنوان الموقع &larr; الإشعارات &larr; سماح) ثم أعد تحميل الصفحة.</p></div>' :
+  '<div class="box"><h3>فعّل الإشعارات</h3><p style="margin-top:0;color:var(--mute)">يصلك تنبيه فوري على جهازك عند كل تبليغ أو رسالة جديدة من الدكتور، حتى والموقع مغلق.</p><button class="btn gold" onclick="enablePush()">تفعيل الإشعارات</button></div>';
+
+// ===== غير المقروء (يُحسب من التبليغات ورسائل الدكتور) =====
+const SEEN = K + '_seen';
+const seenT = () => { try { let v = +localStorage.getItem(SEEN); if (!v) { v = Date.now(); localStorage.setItem(SEEN, v); } return v; } catch (e) { return Date.now(); } };
+const markSeen = () => { try { localStorage.setItem(SEEN, Date.now()); } catch (e) {} };
+const unread = () => { const t = seenT(); return db.notices.filter(n => n.t > t).length + db.msgs.filter(m => m.r === 'd' && m.t > t).length; };
 
 function loginView() {
   const d = tab === 'doctor';
@@ -165,6 +198,7 @@ async function login(e) {
   if (sess) { store(); listen(); } render();
 }
 async function out() {
+  pushUnbind();
   unsubs.forEach(u => u()); unsubs = [];
   if (cloud && auth.currentUser) { try { await FB.signOut(auth); } catch (e) {} db = {groups:[], codes:[], msgs:[], notices:[], files:[], prof:{}}; }
   sess = null; store(); gid = null; render();
@@ -172,7 +206,7 @@ async function out() {
 function go(p) { page = p; render(); }
 
 const shell = (items, body, who) => `<header><div class="logo"><b>P</b>Prime Academy</div><div class="who">${who}<button class="lnk" style="color:var(--mute)" onclick="out()">خروج</button></div></header>
-<div class="shell"><nav>${items.map(([k, l, i]) => `<button class="${page === k ? 'on' : ''}" onclick="go('${k}')">${ic(i)}${l}</button>`).join('')}</nav><main>${body}</main></div>`;
+<div class="shell"><nav>${items.map(([k, l, i, b]) => `<button class="${page === k ? 'on' : ''}" onclick="go('${k}')">${ic(i)}${l}${b ? `<span class="bdg">${b}</span>` : ''}</button>`).join('')}</nav><main>${body}</main></div>`;
 const avatar = (src, name) => `<label class="av" title="تغيير الصورة">${src ? `<img src="${esc(src)}" alt="">` : esc((name || '؟').trim()[0])}<input type="file" accept="image/*" class="sr" aria-label="تغيير الصورة" onchange="setAv(this)"></label>`;
 const chat = (g, title) => `<div class="box"><h3>${esc(title)}</h3><div class="chat">${db.msgs.filter(m => m.g === g).map(m => `<div class="m ${m.r === sess.role ? 'me' : ''}"><small>${m.av ? `<img class="pa" src="${esc(m.av)}" alt="">` : ''}${esc(m.n)} (${tm(m.t)})</small>${esc(m.x)}${sess.role === 'd' ? `<br><button class="lnk" style="color:var(--blue);font-size:12px" onclick="waMsg('${m.id}')">إرسال عبر واتساب</button>` : ''}</div>`).join('') || '<p class="empty">لا توجد رسائل بعد.</p>'}</div>
 ${sess.role === 'd' ? `<form class="c" onsubmit="send(event,'${g}')"><input id="mt" placeholder="اكتب رسالة للمجموعة" autocomplete="off" required><button class="btn">إرسال</button></form>` : '<p class="empty">هذه المجموعة للقراءة فقط، الدكتور وحده يكتب فيها.</p>'}</div>`;
@@ -220,10 +254,10 @@ function openWA() {
   const c = student(); window.open(`https://wa.me/${SUPPORT_WA}?text=${encodeURIComponent(`مرحباً، أنا ${c.name} (كود ${c.code}) وأحتاج مساعدة في Prime Academy.`)}`, '_blank', 'noopener');
 }
 function studentView(c) {
-  let b;
+  let b; const u = page === 'msgs' ? (markSeen(), 0) : unread();
   if (page === 'home') {
     const n = db.notices[0];
-    b = (n ? `<div class="note"><strong>تبليغ من الدكتور</strong><p>${esc(n.x)}</p></div>` : '') + aiBox() +
+    b = pushCard() + (n ? `<div class="note"><strong>تبليغ من الدكتور</strong><p>${esc(n.x)}</p></div>` : '') + aiBox() +
       `<h3>مصادر مساعدة إضافية</h3><div class="grid" style="margin-bottom:16px">${RES.map(([t, d, u]) => `<a href="${u}" target="_blank" rel="noopener"><strong>${t}</strong><br><small>${d}</small></a>`).join('')}</div>` +
       `<section class="slot" id="content-slot"><h2>محتوى المادة</h2><p>هذه المساحة مخصصة للمحتوى. ستظهر هنا المحاضرات عند إضافتها.</p></section>`;
   } else if (page === 'msgs') {
@@ -233,7 +267,7 @@ function studentView(c) {
     b = `<h1>المساعدة</h1><div class="box"><h3>الدعم الفني</h3><p>تواصل مع الدعم مباشرة عبر واتساب وسنرد عليك.</p><button class="btn gold" onclick="openWA()">تواصل عبر واتساب</button></div>
     <details class="box"><summary>كيف أجدد اشتراكي؟</summary><p>اطلب كود تفعيل جديد من الدكتور، ثم أدخله عند تسجيل الدخول.</p></details>`;
   }
-  return shell([['home', 'الرئيسية', 'home'], ['msgs', 'الرسائل', 'msg'], ['help', 'المساعدة', 'help']], b,
+  return shell([['home', 'الرئيسية', 'home'], ['msgs', 'الرسائل', 'msg', u], ['help', 'المساعدة', 'help']], b,
     avatar(c.av, c.name) + `<span class="nm">${esc(c.name)}</span><span class="chip">متبقي ${left(c)} يوم</span>`);
 }
 
@@ -299,15 +333,23 @@ function delNote(id) { del('notices', id); render(); }
 function delFile(id) { if (confirm('حذف هذا الملف من المجموعة؟')) { del('files', id); render(); } }
 
 function listen() {
-  unsubs.forEach(u => u()); unsubs = []; if (!cloud || !sess) return;
+  unsubs.forEach(u => u()); unsubs = []; fresh = {}; if (!cloud || !sess) return;
+  if (sess.role === 's') pushBind();
   const C = n => FB.collection(fs, n), desc = (a, b) => (b.t || 0) - (a.t || 0), asc = (a, b) => (a.t || 0) - (b.t || 0);
-  const on = (q, key, sort) => unsubs.push(FB.onSnapshot(q, s => { const l = s.docs.map(d => d.data()); db[key] = sort ? l.sort(sort) : l; render(); }, e => console.error(key, e)));
+  const on = (q, key, sort) => unsubs.push(FB.onSnapshot(q, s => {
+    const l = s.docs.map(d => d.data()), old = db[key]; db[key] = sort ? l.sort(sort) : l;
+    if (sess && sess.role === 's' && (key === 'notices' || key === 'msgs')) {   // تنبيه داخل الموقع عند وصول جديد (إذا لم تكن الإشعارات الفورية مفعّلة)
+      if (fresh[key] && pushState !== 'granted') { const ids = new Set(old.map(x => x.id)), n = db[key].filter(x => !ids.has(x.id) && (key === 'notices' || x.r === 'd')); if (n.length) toast('🔔 ' + n[n.length - 1].x.slice(0, 60)); }
+      fresh[key] = 1;
+    }
+    render();
+  }, e => console.error(key, e)));
   on(C('notices'), 'notices', desc);
   if (sess.role === 'd') { on(C('groups'), 'groups', asc); on(C('codes'), 'codes', desc); on(C('msgs'), 'msgs', asc); on(C('files'), 'files', desc); }
   else {
     const c = student(), q = n => FB.query(C(n), FB.where('g', '==', c.g));
     on(q('msgs'), 'msgs', asc); on(q('files'), 'files', desc); on(FB.query(C('groups'), FB.where('id', '==', c.g)), 'groups');
-    unsubs.push(FB.onSnapshot(FB.doc(fs, 'codes', c.code), s => { db.codes = s.exists() ? [s.data()] : []; render(); }));   // يتحقق من الاشتراك لحظياً
+    unsubs.push(FB.onSnapshot(FB.doc(fs, 'codes', c.code), s => { db.codes = s.exists() ? [s.data()] : []; pushBind(); render(); }));   // يتحقق من الاشتراك لحظياً
   }
   unsubs.push(FB.onSnapshot(FB.doc(fs, 'settings', 'doctor'), s => { db.prof = s.exists() ? s.data() : {}; render(); }));
 }
@@ -326,11 +368,11 @@ async function boot() {
       console.error(e); $('#app').innerHTML = '<div class="login"><div class="box"><p class="err">تعذر الاتصال بقاعدة البيانات. تحقق من الإنترنت وإعدادات Firebase.</p><button class="btn" onclick="location.reload()">إعادة المحاولة</button></div></div>'; return;
     }
   }
-  render();
+  ready = true; render();
 }
 function render() {
   const c = student();
-  if (sess && sess.role === 's' && (!c || c.exp < Date.now())) { err = c ? 'انتهى اشتراكك. اطلب كوداً جديداً من الدكتور.' : 'هذا الكود لم يعد متاحاً.'; sess = null; store(); unsubs.forEach(u => u()); unsubs = []; }
+  if (sess && sess.role === 's' && (!c || c.exp < Date.now())) { err = c ? 'انتهى اشتراكك. اطلب كوداً جديداً من الدكتور.' : 'هذا الكود لم يعد متاحاً.'; sess = null; store(); pushUnbind(); unsubs.forEach(u => u()); unsubs = []; }
   const a = document.activeElement, keep = {};
   document.querySelectorAll('#app input[id],#app textarea[id],#app select[id]').forEach(n => { if (n.type !== 'file') keep[n.id] = n.value; });
   $('#app').innerHTML = !sess ? loginView() : sess.role === 'd' ? doctorView() : studentView(c);
