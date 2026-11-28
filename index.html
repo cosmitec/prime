@@ -167,11 +167,11 @@ function go(p) { page = p; render(); }
 const shell = (items, body, who) => `<header><div class="logo"><b>P</b>Prime Academy</div><div class="who">${who}<button class="lnk" style="color:var(--mute)" onclick="out()">خروج</button></div></header>
 <div class="shell"><nav>${items.map(([k, l, i]) => `<button class="${page === k ? 'on' : ''}" onclick="go('${k}')">${ic(i)}${l}</button>`).join('')}</nav><main>${body}</main></div>`;
 const avatar = (src, name) => `<label class="av" title="تغيير الصورة">${src ? `<img src="${esc(src)}" alt="">` : esc((name || '؟').trim()[0])}<input type="file" accept="image/*" class="sr" aria-label="تغيير الصورة" onchange="setAv(this)"></label>`;
-const chat = (g, title) => `<div class="box"><h3>${esc(title)}</h3><div class="chat">${db.msgs.filter(m => m.g === g).map(m => `<div class="m ${m.r === sess.role ? 'me' : ''}"><small>${m.av ? `<img class="pa" src="${esc(m.av)}" alt="">` : ''}${esc(m.n)} (${tm(m.t)})</small>${esc(m.x)}</div>`).join('') || '<p class="empty">لا توجد رسائل بعد. اكتب أول رسالة.</p>'}</div>
-<form class="c" onsubmit="send(event,'${g}')"><input id="mt" placeholder="اكتب رسالة" autocomplete="off" required><button class="btn">إرسال</button></form></div>`;
+const chat = (g, title) => `<div class="box"><h3>${esc(title)}</h3><div class="chat">${db.msgs.filter(m => m.g === g).map(m => `<div class="m ${m.r === sess.role ? 'me' : ''}"><small>${m.av ? `<img class="pa" src="${esc(m.av)}" alt="">` : ''}${esc(m.n)} (${tm(m.t)})</small>${esc(m.x)}</div>`).join('') || '<p class="empty">لا توجد رسائل بعد.</p>'}</div>
+${sess.role === 'd' ? `<form class="c" onsubmit="send(event,'${g}')"><input id="mt" placeholder="اكتب رسالة للمجموعة" autocomplete="off" required><button class="btn">إرسال</button></form>` : '<p class="empty">هذه المجموعة للقراءة فقط، الدكتور وحده يكتب فيها.</p>'}</div>`;
 const filesBox = g => `<div class="box"><h3>ملفات PDF</h3>${sess.role === 'd' ? `<p><label>رفع ملف جديد: <input type="file" accept="application/pdf" onchange="upPdf(this,'${g}')"></label></p>` : ''}${db.files.filter(f => f.g === g).map(f => `<div class="fr"><span>${esc(f.name)}</span><span><button class="lnk" style="color:var(--blue)" onclick="viewPdf('${f.id}')">عرض</button>${sess.role === 'd' ? ` <button class="lnk" onclick="delFile('${f.id}')">حذف</button>` : ''}</span></div>`).join('') || '<p class="empty">لا توجد ملفات بعد.</p>'}</div>`;
 function send(e, g) {
-  e.preventDefault(); const x = $('#mt').value.trim(); if (!x) return; $('#mt').value = '';
+  e.preventDefault(); if (sess.role !== 'd') return; const x = $('#mt').value.trim(); if (!x) return; $('#mt').value = '';
   const c = student(); put('msgs', {id: uid(), g, r: sess.role, n: c ? c.name : 'الدكتور', av: (c ? c.av : db.prof.av) || '', x, t: Date.now()}); render();
 }
 async function up(file, folder, kind) {
@@ -239,11 +239,11 @@ function doctorView() {
     <div>${g ? filesBox(g.id) + chat(g.id, g.name) : '<p class="empty">اختر مجموعة لعرض رسائلها.</p>'}</div></div>`;
   } else if (page === 'codes') {
     const st = c => !c.exp ? `غير مفعّل (${c.days} يوم)` : c.exp < Date.now() ? '<span style="color:var(--red)">منتهي</span>' : `<span style="color:var(--green)">متبقي ${left(c)} يوم</span>`;
-    b = `<h1>أكواد التفعيل</h1>` + (db.groups.length ? `<form class="row" onsubmit="addCode(event)"><input id="cn" placeholder="اسم الطالب" required><select id="cg">${db.groups.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select><input id="cd" type="number" min="1" value="30" style="width:90px" title="مدة الاشتراك بالأيام"><button class="btn">إنشاء كود</button></form>` : '<p class="empty">أنشئ مجموعة أولاً ثم أضف طلابها.</p>') +
-      `<div class="box scroll"><table><tr><th>الطالب<th>الكود<th>المجموعة<th>الحالة<th></tr>${db.codes.map(c => `<tr><td>${esc(c.name)}<td><code onclick="navigator.clipboard&&navigator.clipboard.writeText('${c.code}');toast('تم نسخ الكود')">${c.code}</code><td>${esc(gname(c.g))}<td>${st(c)}<td><button class="lnk" onclick="delCode('${c.code}')">حذف</button>`).join('') || ''}</table>${db.codes.length ? '' : '<p class="empty">لا توجد أكواد بعد.</p>'}</div>`;
+    b = `<h1>أكواد التفعيل</h1>` + (db.groups.length ? `<form class="row" onsubmit="addCode(event)"><input id="cn" placeholder="اسم الطالب" required><input id="cp" type="tel" inputmode="tel" dir="ltr" placeholder="واتساب الطالب (اختياري)" style="width:190px"><select id="cg">${db.groups.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select><input id="cd" type="number" min="1" value="30" style="width:90px" title="مدة الاشتراك بالأيام"><button class="btn">إنشاء كود</button></form>` : '<p class="empty">أنشئ مجموعة أولاً ثم أضف طلابها.</p>') +
+      `<div class="box scroll"><table><tr><th>الطالب<th>الكود<th>المجموعة<th>الحالة<th></tr>${db.codes.map(c => `<tr><td>${esc(c.name)}${c.ph ? `<br><small dir="ltr" style="color:var(--mute)">+${c.ph}</small>` : ''}<td><code onclick="navigator.clipboard&&navigator.clipboard.writeText('${c.code}');toast('تم نسخ الكود')">${c.code}</code><td>${esc(gname(c.g))}<td>${st(c)}<td><button class="lnk" style="color:var(--blue)" onclick="setPh('${c.code}')">رقم</button> <button class="lnk" onclick="delCode('${c.code}')">حذف</button>`).join('') || ''}</table>${db.codes.length ? '' : '<p class="empty">لا توجد أكواد بعد.</p>'}</div>`;
   } else if (page === 'notes') {
     b = `<h1>التبليغات</h1><div class="box"><form onsubmit="addNote(event)"><textarea id="nt" placeholder="اكتب التبليغ الذي سيظهر لكل الطلاب" required></textarea><button class="btn">إرسال التبليغ</button></form></div>` +
-      (db.notices.map(n => `<div class="box"><p style="margin:0 0 6px">${esc(n.x)}</p><small style="color:var(--mute)">${new Date(n.t).toLocaleDateString('ar-IQ')}</small> <button class="lnk" onclick="delNote('${n.id}')">حذف</button></div>`).join('') || '<p class="empty">لم تُرسل تبليغات بعد.</p>');
+      (db.notices.map(n => `<div class="box"><p style="margin:0 0 6px">${esc(n.x)}</p><small style="color:var(--mute)">${new Date(n.t).toLocaleDateString('ar-IQ')}</small> <button class="lnk" style="color:var(--blue)" onclick="waPanel('${n.id}')">إرسال عبر واتساب</button> <button class="lnk" onclick="delNote('${n.id}')">حذف</button></div>`).join('') || '<p class="empty">لم تُرسل تبليغات بعد.</p>');
   }
   return shell([['groups', 'المجموعات', 'group'], ['codes', 'أكواد التفعيل', 'key'], ['notes', 'التبليغات', 'bell']], b, avatar(db.prof.av, 'د') + '<span class="nm">لوحة الدكتور</span>');
 }
@@ -258,11 +258,26 @@ function del(c, id) {
 }
 function addGroup(e) { e.preventDefault(); const g = {id: uid(), name: $('#gn').value.trim(), t: Date.now()}; $('#gn').value = ''; gid = g.id; put('groups', g); render(); }
 function addCode(e) {
-  e.preventDefault(); const o = {code: genCode(), name: $('#cn').value.trim(), g: $('#cg').value, days: Math.max(1, +$('#cd').value || 30), exp: 0, t: Date.now()};
-  $('#cn').value = ''; put('codes', o); render();
+  e.preventDefault(); const o = {code: genCode(), name: $('#cn').value.trim(), g: $('#cg').value, days: Math.max(1, +$('#cd').value || 30), exp: 0, ph: phone($('#cp').value), t: Date.now()};
+  if ($('#cp').value.trim() && !o.ph) toast('رقم الواتساب غير صالح، حُفظ الكود بدونه'); $('#cn').value = ''; $('#cp').value = ''; put('codes', o); render();
 }
 function delCode(c) { if (confirm('حذف هذا الكود؟ سيفقد الطالب الدخول.')) { del('codes', c); render(); } }
-function addNote(e) { e.preventDefault(); const x = $('#nt').value.trim(); $('#nt').value = ''; put('notices', {id: uid(), x, t: Date.now()}); render(); toast('تم إرسال التبليغ'); }
+const phone = v => { let d = String(v || '').replace(/\D/g, ''); if (d.startsWith('00')) d = d.slice(2); if (d.startsWith('0')) d = '964' + d.slice(1); else if (d.length === 10 && d[0] === '7') d = '964' + d; return d.length >= 11 && d.length <= 15 ? d : ''; };
+function setPh(code) {
+  const c = db.codes.find(x => x.code === code); if (!c) return;
+  const v = prompt('رقم واتساب الطالب (مثال 07801234567):', c.ph ? '0' + c.ph.slice(3) : ''); if (v === null) return;
+  const p = phone(v); if (v.trim() && !p) { toast('الرقم غير صالح'); return; } put('codes', {...c, ph: p}); render();
+}
+function addNote(e) { e.preventDefault(); const n = {id: uid(), x: $('#nt').value.trim(), t: Date.now()}; $('#nt').value = ''; put('notices', n); render(); toast('تم إرسال التبليغ'); waPanel(n.id); }
+function waPanel(id) {
+  const n = db.notices.find(x => x.id === id); if (!n) return;
+  const t = encodeURIComponent('تبليغ من الدكتور (Prime Academy):\n' + n.x), l = db.codes.filter(c => c.ph), m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div class="mb" style="height:auto;max-height:85vh"><div class="mh"><strong>إرسال التبليغ عبر واتساب</strong><button class="lnk" style="color:var(--mute)" onclick="this.closest('.modal').remove()">إغلاق</button></div>
+  <div style="padding:16px;overflow:auto"><p style="margin-top:0">واتساب لا يسمح للمواقع بالإرسال تلقائياً. اضغط "إرسال" بجانب كل طالب لتفتح محادثته والرسالة جاهزة، أو شارك التبليغ بمجموعة واتساب الطلاب مرة وحدة.</p>
+  <a class="btn gold" style="display:inline-block;text-decoration:none;margin-bottom:12px" href="https://wa.me/?text=${t}" target="_blank" rel="noopener">مشاركة بمجموعة واتساب</a>
+  ${l.map(c => `<div class="fr"><span>${esc(c.name)}</span><a href="https://wa.me/${c.ph}?text=${t}" target="_blank" rel="noopener">إرسال</a></div>`).join('') || '<p class="empty">لا توجد أرقام واتساب للطلاب. أضفها من جدول أكواد التفعيل.</p>'}</div></div>`;
+  document.body.append(m);
+}
 function delNote(id) { del('notices', id); render(); }
 function delFile(id) { if (confirm('حذف هذا الملف من المجموعة؟')) { del('files', id); render(); } }
 
