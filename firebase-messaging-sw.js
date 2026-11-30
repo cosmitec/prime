@@ -1,6 +1,6 @@
 /* =====================================================
    firebase-messaging-sw.js
-   يجب وضع هذا الملف في جذر الموقع (Root) بنفس الاسم تماماً
+   يوضع بجانب ملف المنصة (نفس المجلد) وبنفس الاسم تماماً
    مثال: https://example.com/firebase-messaging-sw.js
    ===================================================== */
 
@@ -9,14 +9,14 @@ importScripts("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js
 importScripts("https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js");
 
 // ===== 1) تهيئة Firebase =====
-// ضع هنا نفس إعدادات مشروعك من: Project Settings > General > Your apps
+// إعدادات مشروع Prime Academy (نفس المستخدمة في ملف المنصة)
 firebase.initializeApp({
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.appspot.com",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyA_9vmpE9nO-EIoGG8TP1rTh0-GSb2RF08",
+  authDomain: "eabd-alrahim-e5bb4.firebaseapp.com",
+  projectId: "eabd-alrahim-e5bb4",
+  storageBucket: "eabd-alrahim-e5bb4.firebasestorage.app",
+  messagingSenderId: "590222639430",
+  appId: "1:590222639430:web:44cc8b8f645469012a6547"
 });
 
 const messaging = firebase.messaging();
@@ -36,15 +36,15 @@ messaging.onBackgroundMessage((payload) => {
   const title = data.title || "إشعار جديد";
   const options = {
     body: data.body || "",
-    icon: data.icon || "/icon-192.png",     // غيّر المسار حسب موقعك
-    badge: data.badge || "/badge-72.png",   // غيّر المسار حسب موقعك
+    icon: data.icon || undefined,
+    badge: data.badge || undefined,
     image: data.image || undefined,
     dir: "rtl",
     lang: "ar",
     tag: data.tag || undefined,             // نفس الـ tag يستبدل الإشعار القديم
     requireInteraction: data.requireInteraction === "true",
     data: {
-      url: data.url || data.click_action || "/"
+      url: data.url || data.click_action || "./"
     }
   };
 
@@ -55,9 +55,10 @@ messaging.onBackgroundMessage((payload) => {
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
 
+  // الرابط نسبي لمكان هذا الملف، فيعمل الموقع سواء كان في الجذر أو داخل مجلد
   const targetUrl = new URL(
-    (event.notification.data && event.notification.data.url) || "/",
-    self.location.origin
+    (event.notification.data && event.notification.data.url) || "./",
+    self.location.href
   ).href;
 
   event.waitUntil(
