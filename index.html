@@ -101,6 +101,7 @@ const FIREBASE_CONFIG = {   // إعدادات مشروع Prime Academy على Fi
 };
 const CLD = {cloud: 'jfwuylur', preset: 'AbdulRahim', dir: 'prime-academy'};   // Cloudinary: الصور والملفات تُرفع داخل prime-academy/doctor و students و files
 const ONESIGNAL_APP_ID = 'db75ddad-5514-43ad-ad6d-6becd578c6a7';   // معرّف التطبيق من لوحة OneSignal (Settings > Keys & IDs). اتركه فارغاً لتعطيل الإشعارات الفورية
+const FCM_VAPID_KEY = '';   // مفتاح Web Push (VAPID) من Firebase: Project Settings > Cloud Messaging > Web Push certificates. اتركه فارغاً لتعطيل إشعارات FCM
 const SUPPORT_WA = '';   // رقم واتساب الدعم بصيغة دولية بدون +، مثال: 9647800000000
 const AI = [['ChatGPT', 'https://chatgpt.com/?q='], ['Claude', 'https://claude.ai/new?q='], ['Perplexity', 'https://www.perplexity.ai/search?q=']];
 const TASKS = ['اشرح بشكل مبسط', 'حل خطوة بخطوة', 'لخّص الدرس', 'اكتب أسئلة تدريبية'];
@@ -147,12 +148,59 @@ function pushBind() {   // يربط جهاز الطالب بكوده ومجمو�
   const c = student(); if (!c) return; const key = c.code + '|' + c.g; if (bound === key) return; bound = key;
   OS(async O => { await O.login(c.code); O.User.addTags({role: 'student', group: c.g}); });
 }
-function pushUnbind() { if (!bound) return; bound = ''; OS(async O => { await O.logout(); }); }
-function enablePush() { OS(async O => { await O.Notifications.requestPermission(); }); }
-const pushCard = () => !ONESIGNAL_APP_ID || pushState === 'off' || pushState === 'granted' ? '' :
+function pushUnbind() { fcmUnbind(); if (!bound) return; bound = ''; OS(async O => { await O.logout(); }); }
+async function enablePush() {
+  OS(async O => { await O.Notifications.requestPermission(); });
+  if (!fcmMsg) return;
+  try { if (Notification.permission === 'default') await Notification.requestPermission(); } catch (e) {}
+  fcmSync();
+  if (Notification.permission === 'granted') { const ok = await fcmBind(); if (ok) toast('تم تفعيل الإشعارات'); else toast('تعذر تسجيل الجهاز للإشعارات'); }
+  render();
+}
+const pushCard = () => !(ONESIGNAL_APP_ID || FCM_VAPID_KEY) || pushState === 'off' || pushState === 'granted' ? '' :
   pushState === 'unsupported' ? '<div class="note"><strong>الإشعارات غير متاحة في هذا المتصفح</strong><p>على الآيفون: افتح الموقع من Safari ثم مشاركة &larr; إضافة إلى الشاشة الرئيسية، وافتحه من الأيقونة وفعّل الإشعارات.</p></div>' :
   pushState === 'denied' ? '<div class="note"><strong>الإشعارات محظورة</strong><p>فعّلها من إعدادات المتصفح (أيقونة القفل بجانب عنوان الموقع &larr; الإشعارات &larr; سماح) ثم أعد تحميل الصفحة.</p></div>' :
   '<div class="box"><h3>فعّل الإشعارات</h3><p style="margin-top:0;color:var(--mute)">يصلك تنبيه فوري على جهازك عند كل تبليغ أو رسالة جديدة من الدكتور، حتى والموقع مغلق.</p><button class="btn gold" onclick="enablePush()">تفعيل الإشعارات</button></div>';
+
+// ===== إشعارات Firebase Cloud Messaging (FCM): رمز مميز لكل جهاز طالب =====
+// يُحفظ الرمز في مجموعة fcmTokens (معرّف الوثيقة = الرمز) مع كود الطالب ومجموعته وانتهاء اشتراكه، وتقرأه دالة الإرسال (functions/index.js)
+let FCM = null, fcmMsg = null, fcmBound = '', fcmTok = '';
+function fcmSync() {   // حالة الإذن عندما لا يُستخدم OneSignal
+  if (ONESIGNAL_APP_ID || !FCM_VAPID_KEY) return;
+  pushState = !fcmMsg ? 'unsupported' : Notification.permission === 'granted' ? 'granted' : Notification.permission === 'denied' ? 'denied' : 'default';
+}
+async function fcmInit(app) {
+  if (!FCM_VAPID_KEY) return;
+  try {
+    FCM = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js');
+    if (!('serviceWorker' in navigator) || !('Notification' in window) || !(await FCM.isSupported())) FCM = null;
+    else {
+      fcmMsg = FCM.getMessaging(app);
+      FCM.onMessage(fcmMsg, p => {   // الموقع مفتوح: المتصفح لا يعرض إشعاراً، لذا نعرض تنبيهاً داخل الصفحة
+        const d = (p && p.data) || {}, n = (p && p.notification) || {};
+        if (!ONESIGNAL_APP_ID && sess && sess.role === 's') toast('🔔 ' + String(d.body || n.body || d.title || n.title || 'إشعار جديد').slice(0, 80));
+      });
+    }
+  } catch (e) { console.warn('FCM', e); FCM = null; fcmMsg = null; }
+  fcmSync();
+}
+async function fcmBind() {   // يحصل على رمز الجهاز ويحفظه باسم الطالب ومجموعته
+  const c = student();
+  if (!cloud || !fcmMsg || !c || Notification.permission !== 'granted') return false;
+  const key = c.code + '|' + c.g + '|' + c.exp; if (fcmBound === key) return true;
+  try {
+    const reg = await navigator.serviceWorker.register('firebase-messaging-sw.js', {scope: 'firebase-cloud-messaging-push-scope'});
+    const token = await FCM.getToken(fcmMsg, {vapidKey: FCM_VAPID_KEY, serviceWorkerRegistration: reg});
+    if (!token) return false;
+    if (fcmTok && fcmTok !== token) FB.deleteDoc(FB.doc(fs, 'fcmTokens', fcmTok)).catch(() => {});
+    await FB.setDoc(FB.doc(fs, 'fcmTokens', token), {token, code: c.code, name: c.name || '', g: c.g, exp: c.exp || 0, ua: navigator.userAgent.slice(0, 120), t: Date.now()}, {merge: true});
+    fcmTok = token; fcmBound = key; return true;
+  } catch (e) { console.error('FCM', e); fcmBound = ''; return false; }
+}
+async function fcmUnbind() {   // عند خروج الطالب أو انتهاء اشتراكه: يتوقف وصول التنبيهات لهذا الجهاز
+  const t = fcmTok; fcmTok = ''; fcmBound = '';
+  if (t && cloud && fs) { try { await FB.deleteDoc(FB.doc(fs, 'fcmTokens', t)); } catch (e) {} }
+}
 
 // ===== غير المقروء (يُحسب من التبليغات ورسائل الدكتور) =====
 const SEEN = K + '_seen';
@@ -198,7 +246,7 @@ async function login(e) {
   if (sess) { store(); listen(); } render();
 }
 async function out() {
-  pushUnbind();
+  await fcmUnbind(); pushUnbind();
   unsubs.forEach(u => u()); unsubs = [];
   if (cloud && auth.currentUser) { try { await FB.signOut(auth); } catch (e) {} db = {groups:[], codes:[], msgs:[], notices:[], files:[], prof:{}}; }
   sess = null; store(); gid = null; render();
@@ -334,7 +382,7 @@ function delFile(id) { if (confirm('حذف هذا الملف من المجموع
 
 function listen() {
   unsubs.forEach(u => u()); unsubs = []; fresh = {}; if (!cloud || !sess) return;
-  if (sess.role === 's') pushBind();
+  if (sess.role === 's') { pushBind(); fcmBind(); }
   const C = n => FB.collection(fs, n), desc = (a, b) => (b.t || 0) - (a.t || 0), asc = (a, b) => (a.t || 0) - (b.t || 0);
   const on = (q, key, sort) => unsubs.push(FB.onSnapshot(q, s => {
     const l = s.docs.map(d => d.data()), old = db[key]; db[key] = sort ? l.sort(sort) : l;
@@ -349,7 +397,7 @@ function listen() {
   else {
     const c = student(), q = n => FB.query(C(n), FB.where('g', '==', c.g));
     on(q('msgs'), 'msgs', asc); on(q('files'), 'files', desc); on(FB.query(C('groups'), FB.where('id', '==', c.g)), 'groups');
-    unsubs.push(FB.onSnapshot(FB.doc(fs, 'codes', c.code), s => { db.codes = s.exists() ? [s.data()] : []; pushBind(); render(); }));   // يتحقق من الاشتراك لحظياً
+    unsubs.push(FB.onSnapshot(FB.doc(fs, 'codes', c.code), s => { db.codes = s.exists() ? [s.data()] : []; pushBind(); fcmBind(); render(); }));   // يتحقق من الاشتراك لحظياً
   }
   unsubs.push(FB.onSnapshot(FB.doc(fs, 'settings', 'doctor'), s => { db.prof = s.exists() ? s.data() : {}; render(); }));
 }
@@ -363,6 +411,7 @@ async function boot() {
       await auth.authStateReady(); cloud = true;
       if (sess && sess.role === 'd' && !(auth.currentUser && !auth.currentUser.isAnonymous)) sess = null;
       if (sess && sess.role === 's') { const s = await FB.getDoc(FB.doc(fs, 'codes', sess.code)); if (s.exists()) db.codes = [s.data()]; else sess = null; }
+      await fcmInit(app);
       store(); listen();
     } catch (e) {
       console.error(e); $('#app').innerHTML = '<div class="login"><div class="box"><p class="err">تعذر الاتصال بقاعدة البيانات. تحقق من الإنترنت وإعدادات Firebase.</p><button class="btn" onclick="location.reload()">إعادة المحاولة</button></div></div>'; return;
