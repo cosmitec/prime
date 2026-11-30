@@ -167,6 +167,14 @@ async function fcmBind() {   // يطلب رمز الجهاز ويحفظه باس
     fcmTok = token; fcmBound = key; return true;
   } catch (e) { console.error('FCM', e); fcmBound = ''; return false; }
 }
+async function devicesFor(g) {   // عدد أجهزة الطلاب المفعّلة للإشعارات (للمجموعة g أو للجميع)
+  if (!cloud || !FCM_VAPID_KEY) return -1;
+  try {
+    const q = g ? FB.query(FB.collection(fs, 'fcmTokens'), FB.where('g', '==', g)) : FB.collection(fs, 'fcmTokens');
+    return (await FB.getDocs(q)).docs.filter(d => (d.data().exp || 0) > Date.now()).length;
+  } catch (e) { console.warn('devices', e); return -1; }
+}
+async function notifyInfo(g) { const n = await devicesFor(g); toast(n < 0 ? 'تم الإرسال' : n ? 'تم الإرسال · إشعار فوري إلى ' + n + ' جهاز' : 'تم الإرسال · لا توجد أجهزة مفعّلة للإشعارات بعد'); }
 async function fcmUnbind() {   // عند خروج الطالب أو انتهاء اشتراكه: يتوقف وصول التنبيهات لهذا الجهاز
   const t = fcmTok; fcmTok = ''; fcmBound = '';
   if (t && cloud && fs) { try { await FB.deleteDoc(FB.doc(fs, 'fcmTokens', t)); } catch (e) {} }
@@ -236,7 +244,7 @@ ${sess.role === 'd' ? `<form class="c" onsubmit="send(event,'${g}')"><input id="
 const filesBox = g => `<div class="box"><h3>ملفات PDF</h3>${sess.role === 'd' ? `<p><label>رفع ملف جديد: <input type="file" accept="application/pdf" onchange="upPdf(this,'${g}')"></label></p>` : ''}${db.files.filter(f => f.g === g).map(f => `<div class="fr"><span>${esc(f.name)}</span><span><button class="lnk" style="color:var(--blue)" onclick="viewPdf('${f.id}')">عرض</button>${sess.role === 'd' ? ` <button class="lnk" onclick="delFile('${f.id}')">حذف</button>` : ''}</span></div>`).join('') || '<p class="empty">لا توجد ملفات بعد.</p>'}</div>`;
 function send(e, g) {
   e.preventDefault(); if (sess.role !== 'd') return; const x = $('#mt').value.trim(); if (!x) return; $('#mt').value = '';
-  const c = student(), o = {id: uid(), g, r: sess.role, n: c ? c.name : 'الدكتور', av: (c ? c.av : db.prof.av) || '', x, t: Date.now()}; put('msgs', o); render(); const i = $('#mt'); if (i) i.focus();   // تظهر الرسالة في المحادثة فوراً، والطلاب تصلهم لحظياً عبر Firestore + إشعار FCM
+  const c = student(), o = {id: uid(), g, r: sess.role, n: c ? c.name : 'الدكتور', av: (c ? c.av : db.prof.av) || '', x, t: Date.now()}; put('msgs', o); render(); const i = $('#mt'); if (i) i.focus(); notifyInfo(g);   // تظهر الرسالة في المحادثة فوراً، والطلاب تصلهم لحظياً عبر Firestore + إشعار FCM
 }
 async function up(file, folder, kind) {
   const fd = new FormData(); fd.append('file', file); fd.append('upload_preset', CLD.preset); fd.append('folder', folder);
@@ -321,7 +329,7 @@ function addCode(e) {
   $('#cn').value = ''; put('codes', o); render();
 }
 function delCode(c) { if (confirm('حذف هذا الكود؟ سيفقد الطالب الدخول.')) { del('codes', c); render(); } }
-function addNote(e) { e.preventDefault(); const n = {id: uid(), x: $('#nt').value.trim(), t: Date.now()}; $('#nt').value = ''; put('notices', n); render(); toast('تم إرسال التبليغ'); }
+function addNote(e) { e.preventDefault(); const n = {id: uid(), x: $('#nt').value.trim(), t: Date.now()}; $('#nt').value = ''; put('notices', n); render(); notifyInfo(''); }
 function delNote(id) { del('notices', id); render(); }
 function delFile(id) { if (confirm('حذف هذا الملف من المجموعة؟')) { del('files', id); render(); } }
 
