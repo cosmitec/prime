@@ -101,8 +101,6 @@ const FIREBASE_CONFIG = {   // إعدادات مشروع Prime Academy على Fi
 };
 const CLD = {cloud: 'jfwuylur', preset: 'AbdulRahim', dir: 'prime-academy'};   // Cloudinary: الصور والملفات تُرفع داخل prime-academy/doctor و students و files
 const ONESIGNAL_APP_ID = 'db75ddad-5514-43ad-ad6d-6becd578c6a7';   // معرّف التطبيق من لوحة OneSignal (Settings > Keys & IDs). اتركه فارغاً لتعطيل الإشعارات الفورية
-const FCM_VAPID_KEY = '';   // مفتاح Web Push (VAPID) من Firebase: Project Settings > Cloud Messaging > Web Push certificates. اتركه فارغاً لتعطيل إشعارات FCM
-const SUPPORT_WA = '';   // رقم واتساب الدعم بصيغة دولية بدون +، مثال: 9647800000000
 const AI = [['ChatGPT', 'https://chatgpt.com/?q='], ['Claude', 'https://claude.ai/new?q='], ['Perplexity', 'https://www.perplexity.ai/search?q=']];
 const TASKS = ['اشرح بشكل مبسط', 'حل خطوة بخطوة', 'لخّص الدرس', 'اكتب أسئلة تدريبية'];
 const RES = [['Khan Academy', 'دروس رياضيات وفيزياء مجانية', 'https://www.khanacademy.org'], ['MIT OpenCourseWare', 'محاضرات هندسية جامعية', 'https://ocw.mit.edu'], ['Wolfram Alpha', 'حل المعادلات والتكاملات', 'https://www.wolframalpha.com'], ['Desmos', 'رسم الدوال بيانياً', 'https://www.desmos.com/calculator'], ['GeoGebra', 'هندسة ورياضيات تفاعلية', 'https://www.geogebra.org'], ['Symbolab', 'حل المسائل بالخطوات', 'https://www.symbolab.com']];
@@ -148,59 +146,12 @@ function pushBind() {   // يربط جهاز الطالب بكوده ومجمو�
   const c = student(); if (!c) return; const key = c.code + '|' + c.g; if (bound === key) return; bound = key;
   OS(async O => { await O.login(c.code); O.User.addTags({role: 'student', group: c.g}); });
 }
-function pushUnbind() { fcmUnbind(); if (!bound) return; bound = ''; OS(async O => { await O.logout(); }); }
-async function enablePush() {
-  OS(async O => { await O.Notifications.requestPermission(); });
-  if (!fcmMsg) return;
-  try { if (Notification.permission === 'default') await Notification.requestPermission(); } catch (e) {}
-  fcmSync();
-  if (Notification.permission === 'granted') { const ok = await fcmBind(); if (ok) toast('تم تفعيل الإشعارات'); else toast('تعذر تسجيل الجهاز للإشعارات'); }
-  render();
-}
-const pushCard = () => !(ONESIGNAL_APP_ID || FCM_VAPID_KEY) || pushState === 'off' || pushState === 'granted' ? '' :
+function pushUnbind() { if (!bound) return; bound = ''; OS(async O => { await O.logout(); }); }
+function enablePush() { OS(async O => { await O.Notifications.requestPermission(); }); }
+const pushCard = () => !ONESIGNAL_APP_ID || pushState === 'off' || pushState === 'granted' ? '' :
   pushState === 'unsupported' ? '<div class="note"><strong>الإشعارات غير متاحة في هذا المتصفح</strong><p>على الآيفون: افتح الموقع من Safari ثم مشاركة &larr; إضافة إلى الشاشة الرئيسية، وافتحه من الأيقونة وفعّل الإشعارات.</p></div>' :
   pushState === 'denied' ? '<div class="note"><strong>الإشعارات محظورة</strong><p>فعّلها من إعدادات المتصفح (أيقونة القفل بجانب عنوان الموقع &larr; الإشعارات &larr; سماح) ثم أعد تحميل الصفحة.</p></div>' :
   '<div class="box"><h3>فعّل الإشعارات</h3><p style="margin-top:0;color:var(--mute)">يصلك تنبيه فوري على جهازك عند كل تبليغ أو رسالة جديدة من الدكتور، حتى والموقع مغلق.</p><button class="btn gold" onclick="enablePush()">تفعيل الإشعارات</button></div>';
-
-// ===== إشعارات Firebase Cloud Messaging (FCM): رمز مميز لكل جهاز طالب =====
-// يُحفظ الرمز في مجموعة fcmTokens (معرّف الوثيقة = الرمز) مع كود الطالب ومجموعته وانتهاء اشتراكه، وتقرأه دالة الإرسال (functions/index.js)
-let FCM = null, fcmMsg = null, fcmBound = '', fcmTok = '';
-function fcmSync() {   // حالة الإذن عندما لا يُستخدم OneSignal
-  if (ONESIGNAL_APP_ID || !FCM_VAPID_KEY) return;
-  pushState = !fcmMsg ? 'unsupported' : Notification.permission === 'granted' ? 'granted' : Notification.permission === 'denied' ? 'denied' : 'default';
-}
-async function fcmInit(app) {
-  if (!FCM_VAPID_KEY) return;
-  try {
-    FCM = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js');
-    if (!('serviceWorker' in navigator) || !('Notification' in window) || !(await FCM.isSupported())) FCM = null;
-    else {
-      fcmMsg = FCM.getMessaging(app);
-      FCM.onMessage(fcmMsg, p => {   // الموقع مفتوح: المتصفح لا يعرض إشعاراً، لذا نعرض تنبيهاً داخل الصفحة
-        const d = (p && p.data) || {}, n = (p && p.notification) || {};
-        if (!ONESIGNAL_APP_ID && sess && sess.role === 's') toast('🔔 ' + String(d.body || n.body || d.title || n.title || 'إشعار جديد').slice(0, 80));
-      });
-    }
-  } catch (e) { console.warn('FCM', e); FCM = null; fcmMsg = null; }
-  fcmSync();
-}
-async function fcmBind() {   // يحصل على رمز الجهاز ويحفظه باسم الطالب ومجموعته
-  const c = student();
-  if (!cloud || !fcmMsg || !c || Notification.permission !== 'granted') return false;
-  const key = c.code + '|' + c.g + '|' + c.exp; if (fcmBound === key) return true;
-  try {
-    const reg = await navigator.serviceWorker.register('firebase-messaging-sw.js', {scope: 'firebase-cloud-messaging-push-scope'});
-    const token = await FCM.getToken(fcmMsg, {vapidKey: FCM_VAPID_KEY, serviceWorkerRegistration: reg});
-    if (!token) return false;
-    if (fcmTok && fcmTok !== token) FB.deleteDoc(FB.doc(fs, 'fcmTokens', fcmTok)).catch(() => {});
-    await FB.setDoc(FB.doc(fs, 'fcmTokens', token), {token, code: c.code, name: c.name || '', g: c.g, exp: c.exp || 0, ua: navigator.userAgent.slice(0, 120), t: Date.now()}, {merge: true});
-    fcmTok = token; fcmBound = key; return true;
-  } catch (e) { console.error('FCM', e); fcmBound = ''; return false; }
-}
-async function fcmUnbind() {   // عند خروج الطالب أو انتهاء اشتراكه: يتوقف وصول التنبيهات لهذا الجهاز
-  const t = fcmTok; fcmTok = ''; fcmBound = '';
-  if (t && cloud && fs) { try { await FB.deleteDoc(FB.doc(fs, 'fcmTokens', t)); } catch (e) {} }
-}
 
 // ===== غير المقروء (يُحسب من التبليغات ورسائل الدكتور) =====
 const SEEN = K + '_seen';
@@ -215,7 +166,6 @@ function loginView() {
   <form onsubmit="login(event)">${d && cloud ? '<label for="em">البريد الإلكتروني</label><input id="em" type="email" autocomplete="username" required>' : ''}
   <label for="v">${d ? (cloud ? 'كلمة المرور' : 'كلمة مرور الدكتور') : 'كود التفعيل'}</label>
   <input id="v" ${d ? 'type="password" autocomplete="current-password"' : 'placeholder="PR-XXXX-XXXX" autocomplete="off"'} required>
-  ${d ? '' : '<label for="ph">رقم واتساب الخاص بك</label><input id="ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="07XXXXXXXXX">'}
   ${err ? `<p class="err">${err}</p>` : ''}<button class="btn gold" style="width:100%">${d ? 'دخول' : 'تفعيل ودخول'}</button></form></div></div>`;
 }
 async function login(e) {
@@ -231,22 +181,17 @@ async function login(e) {
       else c = db.codes.find(x => x.code === code);
       if (!c) err = 'الكود غير صحيح. اكتبه كما وصلك من الدكتور.';
       else {
-        const ph = phone($('#ph').value);
-        if ($('#ph').value.trim() && !ph) err = 'رقم الواتساب غير صالح. مثال: 07801234567';
-        else if (!c.ph && !ph) err = 'اكتب رقم واتساب الخاص بك لإكمال الدخول.';
-        else {
-          const upd = {}; if (!c.exp) upd.exp = Date.now() + c.days * DAY; if (ph && ph !== c.ph) upd.ph = ph;
-          if (Object.keys(upd).length) { c = {...c, ...upd}; if (cloud) await FB.updateDoc(FB.doc(fs, 'codes', c.code), upd); }
-          if (c.exp < Date.now()) err = 'انتهى اشتراك هذا الكود. اطلب كوداً جديداً من الدكتور.';
-          else { const i = db.codes.findIndex(x => x.code === c.code); if (i < 0) db.codes.push(c); else db.codes[i] = c; if (!cloud) save(); sess = {role: 's', code: c.code}; page = 'home'; }
-        }
+        const upd = {}; if (!c.exp) upd.exp = Date.now() + c.days * DAY;
+        if (Object.keys(upd).length) { c = {...c, ...upd}; if (cloud) await FB.updateDoc(FB.doc(fs, 'codes', c.code), upd); }
+        if (c.exp < Date.now()) err = 'انتهى اشتراك هذا الكود. اطلب كوداً جديداً من الدكتور.';
+        else { const i = db.codes.findIndex(x => x.code === c.code); if (i < 0) db.codes.push(c); else db.codes[i] = c; if (!cloud) save(); sess = {role: 's', code: c.code}; page = 'home'; }
       }
     }
   } catch (x) { console.error(x); err = /auth\//.test(x.code || '') ? 'البريد أو كلمة المرور غير صحيحة.' : 'تعذر الاتصال. حاول مرة أخرى.'; }
   if (sess) { store(); listen(); } render();
 }
 async function out() {
-  await fcmUnbind(); pushUnbind();
+  pushUnbind();
   unsubs.forEach(u => u()); unsubs = [];
   if (cloud && auth.currentUser) { try { await FB.signOut(auth); } catch (e) {} db = {groups:[], codes:[], msgs:[], notices:[], files:[], prof:{}}; }
   sess = null; store(); gid = null; render();
@@ -256,12 +201,12 @@ function go(p) { page = p; render(); }
 const shell = (items, body, who) => `<header><div class="logo"><b>P</b>Prime Academy</div><div class="who">${who}<button class="lnk" style="color:var(--mute)" onclick="out()">خروج</button></div></header>
 <div class="shell"><nav>${items.map(([k, l, i, b]) => `<button class="${page === k ? 'on' : ''}" onclick="go('${k}')">${ic(i)}${l}${b ? `<span class="bdg">${b}</span>` : ''}</button>`).join('')}</nav><main>${body}</main></div>`;
 const avatar = (src, name) => `<label class="av" title="تغيير الصورة">${src ? `<img src="${esc(src)}" alt="">` : esc((name || '؟').trim()[0])}<input type="file" accept="image/*" class="sr" aria-label="تغيير الصورة" onchange="setAv(this)"></label>`;
-const chat = (g, title) => `<div class="box"><h3>${esc(title)}</h3><div class="chat">${db.msgs.filter(m => m.g === g).map(m => `<div class="m ${m.r === sess.role ? 'me' : ''}"><small>${m.av ? `<img class="pa" src="${esc(m.av)}" alt="">` : ''}${esc(m.n)} (${tm(m.t)})</small>${esc(m.x)}${sess.role === 'd' ? `<br><button class="lnk" style="color:var(--blue);font-size:12px" onclick="waMsg('${m.id}')">إرسال عبر واتساب</button>` : ''}</div>`).join('') || '<p class="empty">لا توجد رسائل بعد.</p>'}</div>
+const chat = (g, title) => `<div class="box"><h3>${esc(title)}</h3><div class="chat">${db.msgs.filter(m => m.g === g).map(m => `<div class="m ${m.r === sess.role ? 'me' : ''}"><small>${m.av ? `<img class="pa" src="${esc(m.av)}" alt="">` : ''}${esc(m.n)} (${tm(m.t)})</small>${esc(m.x)}</div>`).join('') || '<p class="empty">لا توجد رسائل بعد.</p>'}</div>
 ${sess.role === 'd' ? `<form class="c" onsubmit="send(event,'${g}')"><input id="mt" placeholder="اكتب رسالة للمجموعة" autocomplete="off" required><button class="btn">إرسال</button></form>` : '<p class="empty">هذه المجموعة للقراءة فقط، الدكتور وحده يكتب فيها.</p>'}</div>`;
 const filesBox = g => `<div class="box"><h3>ملفات PDF</h3>${sess.role === 'd' ? `<p><label>رفع ملف جديد: <input type="file" accept="application/pdf" onchange="upPdf(this,'${g}')"></label></p>` : ''}${db.files.filter(f => f.g === g).map(f => `<div class="fr"><span>${esc(f.name)}</span><span><button class="lnk" style="color:var(--blue)" onclick="viewPdf('${f.id}')">عرض</button>${sess.role === 'd' ? ` <button class="lnk" onclick="delFile('${f.id}')">حذف</button>` : ''}</span></div>`).join('') || '<p class="empty">لا توجد ملفات بعد.</p>'}</div>`;
 function send(e, g) {
   e.preventDefault(); if (sess.role !== 'd') return; const x = $('#mt').value.trim(); if (!x) return; $('#mt').value = '';
-  const c = student(), o = {id: uid(), g, r: sess.role, n: c ? c.name : 'الدكتور', av: (c ? c.av : db.prof.av) || '', x, t: Date.now()}; put('msgs', o); render(); waMsg(o.id);
+  const c = student(), o = {id: uid(), g, r: sess.role, n: c ? c.name : 'الدكتور', av: (c ? c.av : db.prof.av) || '', x, t: Date.now()}; put('msgs', o); render();
 }
 async function up(file, folder, kind) {
   const fd = new FormData(); fd.append('file', file); fd.append('upload_preset', CLD.preset); fd.append('folder', folder);
@@ -297,10 +242,6 @@ const aiBox = () => `<div class="box"><h3>مساعد الذكاء الاصطنا
 function aiQ() { const q = $('#aq').value.trim(); if (!q) { toast('اكتب سؤالك أولاً'); return ''; } return TASKS[aiT] + ': ' + q; }
 function askAI(i) { const q = aiQ(); if (q) window.open(AI[i][1] + encodeURIComponent(q), '_blank', 'noopener'); }
 function copyAI() { const q = aiQ(); if (q && navigator.clipboard) navigator.clipboard.writeText(q).then(() => toast('تم نسخ السؤال')); }
-function openWA() {
-  if (!SUPPORT_WA) { toast('رقم واتساب الدعم لم يُضف بعد'); return; }
-  const c = student(); window.open(`https://wa.me/${SUPPORT_WA}?text=${encodeURIComponent(`مرحباً، أنا ${c.name} (كود ${c.code}) وأحتاج مساعدة في Prime Academy.`)}`, '_blank', 'noopener');
-}
 function studentView(c) {
   let b; const u = page === 'msgs' ? (markSeen(), 0) : unread();
   if (page === 'home') {
@@ -312,8 +253,7 @@ function studentView(c) {
     b = '<h1>الرسائل</h1>' + (db.groups.some(x => x.id === c.g) ? filesBox(c.g) + chat(c.g, gname(c.g)) : '<p class="empty">لم تُضف إلى مجموعة بعد. سيضيفك الدكتور قريباً.</p>') +
       (db.notices.length ? `<div class="box"><h3>التبليغات</h3>${db.notices.map(n => `<p>${esc(n.x)}<br><small style="color:var(--mute)">${new Date(n.t).toLocaleDateString('ar-IQ')}</small></p>`).join('')}</div>` : '');
   } else {
-    b = `<h1>المساعدة</h1><div class="box"><h3>الدعم الفني</h3><p>تواصل مع الدعم مباشرة عبر واتساب وسنرد عليك.</p><button class="btn gold" onclick="openWA()">تواصل عبر واتساب</button></div>
-    <details class="box"><summary>كيف أجدد اشتراكي؟</summary><p>اطلب كود تفعيل جديد من الدكتور، ثم أدخله عند تسجيل الدخول.</p></details>`;
+    b = `<h1>المساعدة</h1><details class="box"><summary>كيف أجدد اشتراكي؟</summary><p>اطلب كود تفعيل جديد من الدكتور، ثم أدخله عند تسجيل الدخول.</p></details>`;
   }
   return shell([['home', 'الرئيسية', 'home'], ['msgs', 'الرسائل', 'msg', u], ['help', 'المساعدة', 'help']], b,
     avatar(c.av, c.name) + `<span class="nm">${esc(c.name)}</span><span class="chip">متبقي ${left(c)} يوم</span>`);
@@ -328,12 +268,11 @@ function doctorView() {
     <div>${g ? filesBox(g.id) + chat(g.id, g.name) : '<p class="empty">اختر مجموعة لعرض رسائلها.</p>'}</div></div>`;
   } else if (page === 'codes') {
     const st = c => !c.exp ? `غير مفعّل (${c.days} يوم)` : c.exp < Date.now() ? '<span style="color:var(--red)">منتهي</span>' : `<span style="color:var(--green)">متبقي ${left(c)} يوم</span>`;
-    b = `<h1>أكواد التفعيل</h1>` + (db.groups.length ? `<form class="row" onsubmit="addCode(event)"><input id="cn" placeholder="اسم الطالب" required><input id="cp" type="tel" inputmode="tel" dir="ltr" placeholder="واتساب الطالب (اختياري)" style="width:190px"><select id="cg">${db.groups.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select><input id="cd" type="number" min="1" value="30" style="width:90px" title="مدة الاشتراك بالأيام"><button class="btn">إنشاء كود</button></form>` : '<p class="empty">أنشئ مجموعة أولاً ثم أضف طلابها.</p>') +
-      `<div class="box scroll"><table><tr><th>الطالب<th>الكود<th>المجموعة<th>الحالة<th></tr>${db.codes.map(c => `<tr><td>${esc(c.name)}${c.ph ? `<br><small dir="ltr" style="color:var(--mute)">+${c.ph}</small>` : ''}<td><code onclick="navigator.clipboard&&navigator.clipboard.writeText('${c.code}');toast('تم نسخ الكود')">${c.code}</code><td>${esc(gname(c.g))}<td>${st(c)}<td><button class="lnk" style="color:var(--blue)" onclick="setPh('${c.code}')">رقم</button> <button class="lnk" onclick="delCode('${c.code}')">حذف</button>`).join('') || ''}</table>${db.codes.length ? '' : '<p class="empty">لا توجد أكواد بعد.</p>'}</div>`;
+    b = `<h1>أكواد التفعيل</h1>` + (db.groups.length ? `<form class="row" onsubmit="addCode(event)"><input id="cn" placeholder="اسم الطالب" required><select id="cg">${db.groups.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select><input id="cd" type="number" min="1" value="30" style="width:90px" title="مدة الاشتراك بالأيام"><button class="btn">إنشاء كود</button></form>` : '<p class="empty">أنشئ مجموعة أولاً ثم أضف طلابها.</p>') +
+      `<div class="box scroll"><table><tr><th>الطالب<th>الكود<th>المجموعة<th>الحالة<th></tr>${db.codes.map(c => `<tr><td>${esc(c.name)}<td><code onclick="navigator.clipboard&&navigator.clipboard.writeText('${c.code}');toast('تم نسخ الكود')">${c.code}</code><td>${esc(gname(c.g))}<td>${st(c)}<td><button class="lnk" onclick="delCode('${c.code}')">حذف</button>`).join('') || ''}</table>${db.codes.length ? '' : '<p class="empty">لا توجد أكواد بعد.</p>'}</div>`;
   } else if (page === 'notes') {
     b = `<h1>التبليغات</h1><div class="box"><form onsubmit="addNote(event)"><textarea id="nt" placeholder="اكتب التبليغ الذي سيظهر لكل الطلاب" required></textarea><button class="btn">إرسال التبليغ</button></form></div>` +
-      `<div class="box"><h3>إرسال التبليغ عبر واتساب</h3>${db.notices[0] ? waBody(db.notices[0].x, db.codes, NOTE_HEAD) : '<p class="empty" style="margin:0">اكتب تبليغاً أولاً، ثم أرسله للطلاب من هنا عبر واتساب.</p>'}</div>` +
-      (db.notices.map(n => `<div class="box"><p style="margin:0 0 6px">${esc(n.x)}</p><small style="color:var(--mute)">${new Date(n.t).toLocaleDateString('ar-IQ')}</small> <button class="lnk" style="color:var(--blue)" onclick="waPanel('${n.id}')">إرسال عبر واتساب</button> <button class="lnk" onclick="delNote('${n.id}')">حذف</button></div>`).join('') || '<p class="empty">لم تُرسل تبليغات بعد.</p>');
+      (db.notices.map(n => `<div class="box"><p style="margin:0 0 6px">${esc(n.x)}</p><small style="color:var(--mute)">${new Date(n.t).toLocaleDateString('ar-IQ')}</small> <button class="lnk" onclick="delNote('${n.id}')">حذف</button></div>`).join('') || '<p class="empty">لم تُرسل تبليغات بعد.</p>');
   }
   return shell([['groups', 'المجموعات', 'group'], ['codes', 'أكواد التفعيل', 'key'], ['notes', 'التبليغات', 'bell']], b, avatar(db.prof.av, 'د') + '<span class="nm">لوحة الدكتور</span>');
 }
@@ -348,41 +287,17 @@ function del(c, id) {
 }
 function addGroup(e) { e.preventDefault(); const g = {id: uid(), name: $('#gn').value.trim(), t: Date.now()}; $('#gn').value = ''; gid = g.id; put('groups', g); render(); }
 function addCode(e) {
-  e.preventDefault(); const o = {code: genCode(), name: $('#cn').value.trim(), g: $('#cg').value, days: Math.max(1, +$('#cd').value || 30), exp: 0, ph: phone($('#cp').value), t: Date.now()};
-  if ($('#cp').value.trim() && !o.ph) toast('رقم الواتساب غير صالح، حُفظ الكود بدونه'); $('#cn').value = ''; $('#cp').value = ''; put('codes', o); render();
+  e.preventDefault(); const o = {code: genCode(), name: $('#cn').value.trim(), g: $('#cg').value, days: Math.max(1, +$('#cd').value || 30), exp: 0, t: Date.now()};
+  $('#cn').value = ''; put('codes', o); render();
 }
 function delCode(c) { if (confirm('حذف هذا الكود؟ سيفقد الطالب الدخول.')) { del('codes', c); render(); } }
-const phone = v => { let d = String(v || '').replace(/\D/g, ''); if (d.startsWith('00')) d = d.slice(2); if (d.startsWith('0')) d = '964' + d.slice(1); else if (d.length === 10 && d[0] === '7') d = '964' + d; return d.length >= 11 && d.length <= 15 ? d : ''; };
-function setPh(code) {
-  const c = db.codes.find(x => x.code === code); if (!c) return;
-  const v = prompt('رقم واتساب الطالب (مثال 07801234567):', c.ph ? '0' + c.ph.slice(3) : ''); if (v === null) return;
-  const p = phone(v); if (v.trim() && !p) { toast('الرقم غير صالح'); return; } put('codes', {...c, ph: p}); render();
-}
-function addNote(e) { e.preventDefault(); const n = {id: uid(), x: $('#nt').value.trim(), t: Date.now()}; $('#nt').value = ''; put('notices', n); render(); toast('تم إرسال التبليغ'); waPanel(n.id); }
-const waBody = (x, list, head) => {
-  const t = encodeURIComponent(head + ':\n' + x);
-  return `<p style="margin-top:0;color:var(--mute)">واتساب لا يسمح للمواقع بالإرسال التلقائي. اضغط "إرسال" بجانب كل طالب لتفتح محادثته والرسالة جاهزة، أو شارك الرسالة بمجموعة واتساب الطلاب مرة وحدة.</p>
-  <p style="background:var(--bg);border-radius:10px;padding:8px 12px">${esc(x)}</p>
-  <a class="btn gold" style="display:inline-block;text-decoration:none;margin-bottom:12px" href="https://wa.me/?text=${t}" target="_blank" rel="noopener">مشاركة بمجموعة واتساب</a>
-  ${list.map(c => `<div class="fr"><span>${esc(c.name)}${c.ph ? `<br><small dir="ltr" style="color:var(--mute)">+${c.ph}</small>` : ''}</span>${c.ph ? `<a href="https://wa.me/${c.ph}?text=${t}" target="_blank" rel="noopener">إرسال</a>` : `<button class="lnk" style="color:var(--blue)" onclick="setPh('${c.code}')">إضافة رقم</button>`}</div>`).join('') || '<p class="empty">لا يوجد طلاب بعد. أنشئ أكواد التفعيل أولاً.</p>'}`;
-};
-const NOTE_HEAD = 'تبليغ من الدكتور (Prime Academy)';
-function waShow(body, title) {
-  const m = document.createElement('div'); m.className = 'modal';
-  m.innerHTML = `<div class="mb" style="height:auto;max-height:85vh"><div class="mh"><strong>${title}</strong><button class="lnk" style="color:var(--mute)" onclick="this.closest('.modal').remove()">إغلاق</button></div><div style="padding:16px;overflow:auto">${body}</div></div>`;
-  document.body.append(m);
-}
-function waPanel(id) { const n = db.notices.find(x => x.id === id); if (n) waShow(waBody(n.x, db.codes, NOTE_HEAD), 'إرسال التبليغ عبر واتساب'); }
-function waMsg(id) {
-  const m = db.msgs.find(x => x.id === id); if (!m) return;
-  waShow(waBody(m.x, db.codes.filter(c => c.g === m.g), 'رسالة من الدكتور (' + gname(m.g) + ')'), 'إرسال الرسالة عبر واتساب');
-}
+function addNote(e) { e.preventDefault(); const n = {id: uid(), x: $('#nt').value.trim(), t: Date.now()}; $('#nt').value = ''; put('notices', n); render(); toast('تم إرسال التبليغ'); }
 function delNote(id) { del('notices', id); render(); }
 function delFile(id) { if (confirm('حذف هذا الملف من المجموعة؟')) { del('files', id); render(); } }
 
 function listen() {
   unsubs.forEach(u => u()); unsubs = []; fresh = {}; if (!cloud || !sess) return;
-  if (sess.role === 's') { pushBind(); fcmBind(); }
+  if (sess.role === 's') pushBind();
   const C = n => FB.collection(fs, n), desc = (a, b) => (b.t || 0) - (a.t || 0), asc = (a, b) => (a.t || 0) - (b.t || 0);
   const on = (q, key, sort) => unsubs.push(FB.onSnapshot(q, s => {
     const l = s.docs.map(d => d.data()), old = db[key]; db[key] = sort ? l.sort(sort) : l;
@@ -397,7 +312,7 @@ function listen() {
   else {
     const c = student(), q = n => FB.query(C(n), FB.where('g', '==', c.g));
     on(q('msgs'), 'msgs', asc); on(q('files'), 'files', desc); on(FB.query(C('groups'), FB.where('id', '==', c.g)), 'groups');
-    unsubs.push(FB.onSnapshot(FB.doc(fs, 'codes', c.code), s => { db.codes = s.exists() ? [s.data()] : []; pushBind(); fcmBind(); render(); }));   // يتحقق من الاشتراك لحظياً
+    unsubs.push(FB.onSnapshot(FB.doc(fs, 'codes', c.code), s => { db.codes = s.exists() ? [s.data()] : []; pushBind(); render(); }));   // يتحقق من الاشتراك لحظياً
   }
   unsubs.push(FB.onSnapshot(FB.doc(fs, 'settings', 'doctor'), s => { db.prof = s.exists() ? s.data() : {}; render(); }));
 }
@@ -411,7 +326,6 @@ async function boot() {
       await auth.authStateReady(); cloud = true;
       if (sess && sess.role === 'd' && !(auth.currentUser && !auth.currentUser.isAnonymous)) sess = null;
       if (sess && sess.role === 's') { const s = await FB.getDoc(FB.doc(fs, 'codes', sess.code)); if (s.exists()) db.codes = [s.data()]; else sess = null; }
-      await fcmInit(app);
       store(); listen();
     } catch (e) {
       console.error(e); $('#app').innerHTML = '<div class="login"><div class="box"><p class="err">تعذر الاتصال بقاعدة البيانات. تحقق من الإنترنت وإعدادات Firebase.</p><button class="btn" onclick="location.reload()">إعادة المحاولة</button></div></div>'; return;
