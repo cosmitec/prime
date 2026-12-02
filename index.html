@@ -112,6 +112,29 @@ const FCM_VAPID_KEY = 'BL0PN-XAmj472_ch-GIq7okVBXrv5qaSXY7Eu5gUDTP8xdB0CuvoGUvYA
 const AI = [['ChatGPT', 'https://chatgpt.com/?q='], ['Claude', 'https://claude.ai/new?q='], ['Perplexity', 'https://www.perplexity.ai/search?q=']];
 const TASKS = ['اشرح بشكل مبسط', 'حل خطوة بخطوة', 'لخّص الدرس', 'اكتب أسئلة تدريبية'];
 const RES = [['Khan Academy', 'دروس رياضيات وفيزياء مجانية', 'https://www.khanacademy.org'], ['MIT OpenCourseWare', 'محاضرات هندسية جامعية', 'https://ocw.mit.edu'], ['Wolfram Alpha', 'حل المعادلات والتكاملات', 'https://www.wolframalpha.com'], ['Desmos', 'رسم الدوال بيانياً', 'https://www.desmos.com/calculator'], ['GeoGebra', 'هندسة ورياضيات تفاعلية', 'https://www.geogebra.org'], ['Symbolab', 'حل المسائل بالخطوات', 'https://www.symbolab.com']];
+// ===== ربط Make.com عبر Webhook =====
+const MAKE_WEBHOOK_URL = 'https://hook.eu1.make.com/jntmpfu3vgo5flc96z2ayw9k1t4ic669';
+function sendToMake(event, collection, action, record) {
+  const payload = {
+    source: 'Prime Academy',
+    event,
+    collection,
+    action,
+    timestamp: Date.now(),
+    record: record == null ? null : record
+  };
+  // إرسال كنموذج بسيط لتجنب طلب CORS المسبق من المتصفح.
+  // في Make.com سيصل محتوى JSON داخل الحقل payload.
+  const body = new URLSearchParams();
+  body.set('payload', JSON.stringify(payload));
+  fetch(MAKE_WEBHOOK_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    body,
+    keepalive: true
+  }).catch(e => console.warn('Make webhook', e));
+}
+
 const K = 'prime_academy_v1', DAY = 864e5;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -221,7 +244,11 @@ async function login(e) {
       if (!c) err = 'الكود غير صحيح. اكتبه كما وصلك من الدكتور.';
       else {
         const upd = {}; if (!c.exp) upd.exp = Date.now() + c.days * DAY;
-        if (Object.keys(upd).length) { c = {...c, ...upd}; if (cloud) await FB.updateDoc(FB.doc(fs, 'codes', c.code), upd); }
+        if (Object.keys(upd).length) {
+          c = {...c, ...upd};
+          if (cloud) await FB.updateDoc(FB.doc(fs, 'codes', c.code), upd);
+          sendToMake('subscription_activated', 'codes', 'activate', c);
+        }
         if (c.exp < Date.now()) err = 'انتهى اشتراك هذا الكود. اطلب كوداً جديداً من الدكتور.';
         else { const i = db.codes.findIndex(x => x.code === c.code); if (i < 0) db.codes.push(c); else db.codes[i] = c; if (!cloud) save(); sess = {role: 's', code: c.code}; page = 'home'; }
       }
@@ -317,12 +344,16 @@ function doctorView() {
 }
 function put(c, o) {
   const k = KEY[c], i = db[c].findIndex(x => x[k] === o[k]);
+  const action = i < 0 ? 'create' : 'update';
   if (i < 0) (c === 'msgs' || c === 'groups' ? db[c].push(o) : db[c].unshift(o)); else db[c][i] = o;
   if (cloud) FB.setDoc(FB.doc(fs, c, String(o[k])), o).catch(e => { console.error(e); toast('تعذر الحفظ. تحقق من الاتصال والصلاحيات.'); }); else save();
+  sendToMake('record_changed', c, action, o);
 }
 function del(c, id) {
+  const removed = db[c].find(x => x[KEY[c]] === id);
   db[c] = db[c].filter(x => x[KEY[c]] !== id);
   if (cloud) FB.deleteDoc(FB.doc(fs, c, String(id))).catch(e => { console.error(e); toast('تعذر الحذف.'); }); else save();
+  if (removed) sendToMake('record_changed', c, 'delete', removed);
 }
 function addGroup(e) { e.preventDefault(); const g = {id: uid(), name: $('#gn').value.trim(), t: Date.now()}; $('#gn').value = ''; gid = g.id; put('groups', g); render(); }
 function addCode(e) {
