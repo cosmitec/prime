@@ -80,6 +80,16 @@ main{padding:18px 16px 96px}.split{grid-template-columns:1fr}.who .nm{display:no
 }
 .bdg{margin-inline-start:auto;background:var(--red);color:#fff;border-radius:99px;font-size:11px;min-width:20px;height:20px;display:grid;place-items:center;padding:0 6px;font-weight:700}
 </style>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function (OneSignal) {
+    await OneSignal.init({
+      appId: "db75ddad-5514-43ad-ad6d-6becd578c6a7",
+      serviceWorkerPath: "OneSignalSDKWorker.js",
+    });
+  });
+</script>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1f4fd8">
 </head>
@@ -134,15 +144,6 @@ const ic = k => `<svg viewBox="0 0 24 24">${P[k]}</svg>`;
 // يُحفظ رمز كل جهاز طالب في مجموعة fcmTokens (معرّف الوثيقة = الرمز) مع كود الطالب ومجموعته وانتهاء اشتراكه، وتقرؤه دالة الإرسال functions/index.js
 let pushState = 'off', ready = false, fresh = {};   // pushState: off | unsupported | default | granted | denied
 let FCM = null, fcmMsg = null, fcmBound = '', fcmTok = '';
-async function dropOneSignal() {   // تنظيف بقايا OneSignal القديمة (Service Worker وقاعدة بياناته) حتى لا تتعارض مع FCM
-  try {
-    if ('serviceWorker' in navigator) {
-      const rs = await navigator.serviceWorker.getRegistrations();
-      await Promise.all(rs.filter(r => [r.active, r.waiting, r.installing].some(w => w && /OneSignal/i.test(w.scriptURL))).map(r => r.unregister()));
-    }
-    if (window.indexedDB) indexedDB.deleteDatabase('ONE_SIGNAL_SDK_DB');
-  } catch (e) {}
-}
 function fcmSync() {
   pushState = !FCM_VAPID_KEY ? 'off' : !fcmMsg ? 'unsupported' : Notification.permission === 'granted' ? 'granted' : Notification.permission === 'denied' ? 'denied' : 'default';
 }
@@ -355,7 +356,6 @@ function listen() {
   unsubs.push(FB.onSnapshot(FB.doc(fs, 'settings', 'doctor'), s => { db.prof = s.exists() ? s.data() : {}; render(); }));
 }
 async function boot() {
-  dropOneSignal();
   if (FIREBASE_CONFIG.apiKey) {
     $('#app').innerHTML = '<p class="empty" style="margin-top:40vh">جارٍ الاتصال...</p>';
     try {
