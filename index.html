@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Prime Academy</title>
+<title>سجاد و السادس | المنصة التعليمية</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--blue:#1f4fd8;--blue-soft:#eaf0ff;--gold:#f5b700;--ink:#1b2433;--mute:#6b7689;--line:#e3e8f0;--bg:#f6f8fb;--card:#fff;--red:#d64545;--green:#1e9e6a}
+:root{color-scheme:dark;--blue:#3987ff;--blue-soft:rgba(45,125,255,.15);--gold:#3987ff;--ink:#f4f7ff;--mute:#9ba9c4;--line:rgba(145,170,220,.15);--bg:#070d1b;--card:#0d172b;--red:#ff5364;--green:#37c995;--panel:#101d35}
 @media (prefers-color-scheme:dark){:root{--blue:#6f93ff;--blue-soft:#1d2a4d;--ink:#e8ecf4;--mute:#97a3b8;--line:#2a3347;--bg:#10151f;--card:#171e2b}}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.7 "IBM Plex Sans Arabic",Tahoma,Arial,sans-serif}
@@ -79,6 +79,112 @@ nav button{flex-direction:column;gap:2px;font-size:12px;padding:6px 8px}
 main{padding:18px 16px 96px}.split{grid-template-columns:1fr}.who .nm{display:none}
 }
 .bdg{margin-inline-start:auto;background:var(--red);color:#fff;border-radius:99px;font-size:11px;min-width:20px;height:20px;display:grid;place-items:center;padding:0 6px;font-weight:700}
+
+.light-mode{color-scheme:light;--ink:#17243a;--mute:#687994;--line:rgba(45,75,125,.16);--bg:#f3f6fc;--card:#fff}
+.light-mode body{background:#f3f6fc;color:#17243a}
+.light-mode header,.light-mode nav{background:rgba(255,255,255,.94)}
+.light-mode .box,.light-mode .slot,.light-mode .grid a,.light-mode .stage-card,.light-mode .hero-sajjad{background:#fff;color:#17243a}
+.light-mode h1,.light-mode h3,.light-mode .slot h2,.light-mode .stage-card h2,.light-mode .course-tile strong{color:#17243a}
+.light-mode input,.light-mode select,.light-mode textarea{background:#fff;color:#17243a}
+.light-mode .course-tile{background:#fff}
+.light-mode .hero-sajjad{background:radial-gradient(ellipse at 50% 0%,rgba(39,117,255,.17),transparent 65%),#10213d}
+.light-mode .hero-word{color:#fff}
+.light-mode .stage-card{background:linear-gradient(115deg,#fff,#edf4ff)}
+/* ===== هوية سجاد والسادس ===== */
+:root{font-synthesis:none}
+html,body{min-height:100%;background:#070d1b;color:#f4f7ff}
+body{background:
+ radial-gradient(ellipse 520px 360px at 50% 5%,rgba(24,105,230,.20),transparent 72%),
+ radial-gradient(ellipse 420px 320px at 100% 55%,rgba(18,67,145,.10),transparent 75%),
+ #070d1b;position:relative}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.20;background-image:radial-gradient(rgba(133,171,236,.34) .7px,transparent .7px);background-size:22px 22px;mask-image:linear-gradient(to bottom,black,transparent 85%)}
+#app{position:relative;z-index:1}
+header{height:72px;background:rgba(8,17,34,.84);border-bottom:1px solid var(--line);backdrop-filter:blur(18px);padding-inline:clamp(14px,4vw,42px)}
+.logo{gap:11px;font-size:19px;letter-spacing:-.3px;color:#fff}
+.logo b{width:39px;height:39px;border-radius:12px;background:linear-gradient(145deg,#3987ff,#1552bf);border:1px solid rgba(135,184,255,.35);border-bottom:0;box-shadow:0 8px 24px rgba(35,116,255,.26);font-size:0;position:relative}
+.logo b:before{content:"";position:absolute;width:19px;height:13px;top:11px;left:9px;border:1.8px solid white;border-bottom:2px solid #ff5968;border-radius:2px 2px 5px 5px;transform:skewY(-5deg)}
+.logo b:after{content:"";position:absolute;width:1px;height:15px;background:#fff;top:10px;left:19px}
+.who{gap:10px}
+.chip{background:rgba(55,135,255,.14);color:#83b5ff;border:1px solid rgba(75,145,255,.2)}
+.shell{grid-template-columns:248px minmax(0,1fr);max-width:1500px;margin:auto;min-height:calc(100vh - 72px)}
+nav{background:rgba(10,20,39,.72);border-inline-end:1px solid var(--line);padding:24px 16px;gap:9px}
+nav button{color:#9ba9c4;border:1px solid transparent;padding:12px 15px;border-radius:13px;transition:.2s}
+nav button.on{background:linear-gradient(100deg,rgba(45,125,255,.20),rgba(45,125,255,.07));border-color:rgba(65,140,255,.2);color:#8ebaff}
+nav button:hover:not(.on){background:rgba(255,255,255,.045);color:#fff}
+main{padding:clamp(20px,4vw,48px);max-width:1120px}
+h1{font-size:clamp(22px,3vw,29px);font-weight:700;letter-spacing:-.5px}
+h3{font-size:16px;color:#f4f7ff}
+.box,.slot,.note,.grid a{background:linear-gradient(145deg,rgba(17,31,56,.96),rgba(11,22,42,.96));border:1px solid rgba(143,173,224,.14);border-radius:20px;box-shadow:0 14px 40px rgba(0,0,0,.13)}
+.box,.note{padding:21px}
+.slot{border:1px dashed rgba(95,151,239,.35);color:var(--mute)}
+.slot h2{color:#f4f7ff}
+.note{background:rgba(75,48,20,.45);border-color:rgba(255,190,100,.2);color:#ffd8a3}
+.btn{background:linear-gradient(110deg,#3987ff,#2464d7);border:1px solid rgba(155,198,255,.24);border-radius:12px;padding:11px 19px;box-shadow:0 8px 22px rgba(38,111,235,.18);transition:transform .18s,filter .18s}
+.btn:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.btn.gold{background:linear-gradient(110deg,#3987ff,#2464d7);color:white}
+.lnk{color:#76adff}
+input,select,textarea{background:#091427;border:1px solid rgba(145,170,220,.2);border-radius:12px;color:#f4f7ff}
+input::placeholder,textarea::placeholder{color:#71819f}
+.gi{background:rgba(12,25,47,.9);border-color:var(--line);border-radius:14px;color:#eaf1ff}
+.gi.on{background:rgba(45,125,255,.14);border-color:#3987ff;color:#a8ccff}
+.chat .m{background:#15233d;color:#eaf1ff}
+.chat .m.me{background:rgba(45,125,255,.2)}
+.tabs{background:#091427}
+.tabs button.on{background:#172844;color:#8ebaff}
+.login{background:radial-gradient(ellipse at 50% 25%,rgba(34,105,218,.22),transparent 50%)}
+.login .box{max-width:430px;padding:32px;background:rgba(13,25,47,.94);border-color:rgba(143,173,224,.2);box-shadow:0 25px 80px rgba(0,0,0,.3)}
+.login .logo{margin-bottom:18px}
+.fr{border-color:var(--line)}
+th,td{border-color:var(--line)}
+code{background:#091427;color:#9ec5ff}
+.grid a{transition:.2s}.grid a:hover{border-color:rgba(75,145,255,.6);transform:translateY(-2px)}
+.av{background:rgba(45,125,255,.17);color:#9bc4ff}
+#toast{background:#eaf2ff;color:#0b1930;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.hero-sajjad{position:relative;isolation:isolate;overflow:hidden;text-align:center;padding:clamp(34px,7vw,72px) 20px;margin-bottom:20px;border:1px solid rgba(105,163,255,.2);border-radius:26px;background:radial-gradient(ellipse at 50% 0%,rgba(39,117,255,.27),transparent 65%),linear-gradient(135deg,#101f3a,#0a1428 70%);box-shadow:0 24px 70px rgba(0,0,0,.24)}
+.hero-sajjad:before,.hero-sajjad:after{content:"";position:absolute;z-index:-1;border:1px solid rgba(85,151,255,.12);border-radius:50%;width:460px;height:180px;left:50%;transform:translateX(-50%) rotate(-8deg)}
+.hero-sajjad:before{bottom:-128px}.hero-sajjad:after{bottom:-150px;width:560px}
+.brand-lockup{display:inline-flex;align-items:center;gap:13px;margin-bottom:12px}
+.brand-mark{width:58px;height:52px;display:grid;place-items:center;border:1px solid rgba(220,235,255,.65);border-radius:12px 12px 4px 4px;position:relative;color:#fff}
+.brand-mark svg{width:35px;height:35px;stroke:#f4f7ff;stroke-width:1.7}
+.brand-mark:after{content:"";position:absolute;width:10px;height:3px;background:#ff5869;border-radius:4px;bottom:7px;right:10px}
+.hero-word{font-size:clamp(38px,7vw,62px);line-height:1.2;font-weight:700;letter-spacing:-2px;color:#fff}
+.hero-kicker{color:#9eb7dc;margin:10px 0 22px;font-size:15px}
+.hero-actions{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap}
+.hero-primary{display:inline-flex;align-items:center;gap:8px;text-decoration:none;background:linear-gradient(110deg,#3987ff,#2464d7);color:white;padding:12px 23px;border-radius:12px;font-weight:700;box-shadow:0 10px 30px rgba(38,111,235,.25)}
+.hero-free{color:#a9c8fa;text-decoration:underline;text-underline-offset:5px;font-size:14px}
+.stage-card{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:22px 24px;margin-bottom:28px;background:linear-gradient(115deg,rgba(19,39,72,.98),rgba(12,25,47,.98));border:1px solid rgba(105,163,255,.18);border-radius:20px}
+.stage-tag{display:inline-block;color:#8ebaff;background:rgba(45,125,255,.13);border:1px solid rgba(75,145,255,.2);padding:3px 12px;border-radius:99px;font-size:12px;margin-bottom:8px}
+.stage-card h2{margin:0;font-size:24px;color:#fff}
+.stage-card p{margin:4px 0 0;color:#9ba9c4;font-size:13px}
+.stage-link{color:#79b0ff;text-decoration:none;font-weight:600;white-space:nowrap}
+.section-heading{display:flex;align-items:center;gap:10px;margin:0 0 14px}
+.section-heading .subject-icon{width:34px;height:34px;display:grid;place-items:center;background:rgba(45,125,255,.14);border:1px solid rgba(75,145,255,.2);border-radius:10px;color:#80b4ff}
+.course-tile{display:flex;align-items:center;gap:13px;padding:16px;border:1px solid var(--line);border-radius:15px;background:rgba(14,28,51,.85);margin-bottom:10px}
+.course-tile .course-icon{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(45,125,255,.14);color:#8dbbff;font-size:20px}
+.course-tile strong{display:block;color:#f2f6ff}.course-tile small{color:#91a3c2}
+.skeleton{height:12px;border-radius:9px;background:linear-gradient(90deg,#14233d,#223b60,#14233d);background-size:200% 100%;animation:shimmer 1.2s infinite}
+@keyframes shimmer{to{background-position:-200% 0}}
+.splash{position:fixed;inset:0;z-index:100;background:radial-gradient(ellipse at 50% 40%,rgba(35,109,225,.2),transparent 55%),#070d1b;display:grid;place-items:center;transition:opacity .55s,visibility .55s}
+.splash.hide{opacity:0;visibility:hidden;pointer-events:none}
+.splash-inner{text-align:center;animation:splashIn .8s ease both}
+.splash-inner .brand-mark{margin:0 auto 15px;width:74px;height:65px}
+.splash-inner .brand-mark svg{width:44px;height:44px}
+.splash-inner .hero-word{font-size:48px}
+.splash-line{width:110px;height:3px;margin:18px auto 0;border-radius:9px;background:linear-gradient(90deg,transparent,#3987ff,transparent);animation:loadline 1.25s ease-in-out infinite}
+@keyframes loadline{0%{transform:scaleX(.25);opacity:.5}50%{transform:scaleX(1);opacity:1}100%{transform:scaleX(.25);opacity:.5}}
+@keyframes splashIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(max-width:760px){
+ .shell{grid-template-columns:1fr}
+ nav{background:rgba(8,17,34,.94);backdrop-filter:blur(18px);border-top:1px solid var(--line)}
+ nav button{font-size:11px}
+ main{padding:18px 14px 104px}
+ .stage-card{align-items:flex-start;flex-direction:column;padding:19px}
+ .stage-link{white-space:normal}
+ .hero-sajjad{border-radius:21px}
+ .who .nm{display:none}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
 </style>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
@@ -94,11 +200,12 @@ main{padding:18px 16px 96px}.split{grid-template-columns:1fr}.who .nm{display:no
 <meta name="theme-color" content="#1f4fd8">
 </head>
 <body>
+<div class="splash" id="splash" aria-label="شاشة البداية"><div class="splash-inner">${''}<div class="brand-mark"><svg viewBox="0 0 40 40" fill="none"><path d="M5 9.5c5-2 10-1.4 15 2v20c-5-3.3-10-4-15-2V9.5Z" stroke="white" stroke-width="1.7"/><path d="M35 9.5c-5-2-10-1.4-15 2v20c5-3.3 10-4 15-2V9.5Z" stroke="white" stroke-width="1.7"/><path d="M20 11.5v20" stroke="white" stroke-width="1.7"/></svg></div><div class="hero-word">سجاد</div><div class="splash-line"></div></div></div>
 <div id="app"></div>
 <script>
 // ===== الإعدادات =====
 const DOCTOR_PASS = 'prime2026';   // وضع التجربة المحلي فقط (عندما تكون إعدادات Firebase فارغة)
-const FIREBASE_CONFIG = {   // إعدادات مشروع Prime Academy على Firebase
+const FIREBASE_CONFIG = {   // إعدادات مشروع سجاد و السادس على Firebase
   apiKey: "AIzaSyA_9vmpE9nO-EIoGG8TP1rTh0-GSb2RF08",
   authDomain: "eabd-alrahim-e5bb4.firebaseapp.com",
   projectId: "eabd-alrahim-e5bb4",
@@ -116,7 +223,7 @@ const RES = [['Khan Academy', 'دروس رياضيات وفيزياء مجاني
 const MAKE_WEBHOOK_URL = 'https://hook.eu1.make.com/bvfhp7eou5y85h2uvhsgusx7xm3s422w';
 function sendToMake(event, collection, action, record) {
   const payload = {
-    source: 'Prime Academy',
+    source: 'سجاد و السادس',
     event,
     collection,
     action,
@@ -144,6 +251,8 @@ try { db = {...db, ...JSON.parse(localStorage.getItem(K) || '{}')}; } catch (e) 
 let sess = null; try { sess = JSON.parse(localStorage.getItem(K + '_s') || 'null'); } catch (e) {}
 let page = sess && sess.role === 'd' ? 'groups' : 'home', gid = null, err = '', tab = 'student';
 const save = () => { try { localStorage.setItem(K, JSON.stringify(db)); } catch (e) {} };
+function toggleTheme(){const light=document.documentElement.classList.toggle('light-mode');try{localStorage.setItem(K+'_theme',light?'light':'dark')}catch(e){}}
+try{if(localStorage.getItem(K+'_theme')==='light')document.documentElement.classList.add('light-mode')}catch(e){}
 const store = () => { try { localStorage.setItem(K + '_s', JSON.stringify(sess)); } catch (e) {} };
 const uid = () => Math.random().toString(36).slice(2, 9);
 const tm = t => new Date(t).toLocaleTimeString('ar-IQ', {hour: '2-digit', minute: '2-digit'});
@@ -161,7 +270,9 @@ const P = {
   group: '<path d="M16 11a3 3 0 100-6 3 3 0 000 6zM8 12a3 3 0 100-6 3 3 0 000 6zM2 20c0-3 3-5 6-5s6 2 6 5M14 15c3 0 6 1.5 6 5"/>',
   key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>', bell: '<path d="M6 17v-6a6 6 0 1112 0v6l2 2H4zM10 21h4"/>'
 };
-const ic = k => `<svg viewBox="0 0 24 24">${P[k]}</svg>`;
+const ic = k => `<svg viewBox="0 0 24 24">${P[k] || ''}</svg>`;
+const bookMark = () => `<span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M5 9.5c5-2 10-1.4 15 2v20c-5-3.3-10-4-15-2V9.5Z"/><path d="M35 9.5c-5-2-10-1.4-15 2v20c5-3.3 10-4 15-2V9.5Z"/><path d="M20 11.5v20"/></svg></span>`;
+const brand = (large=false) => `<span class="brand-lockup">${bookMark()}<span class="hero-word">${large ? 'سجاد' : 'سجاد'}</span></span>`;
 
 // ===== الإشعارات الفورية (Firebase Cloud Messaging) =====
 // يُحفظ رمز كل جهاز طالب في مجموعة fcmTokens (معرّف الوثيقة = الرمز) مع كود الطالب ومجموعته وانتهاء اشتراكه، وتقرؤه دالة الإرسال functions/index.js
@@ -223,7 +334,7 @@ const unread = () => { const t = seenT(); return db.notices.filter(n => n.t > t)
 
 function loginView() {
   const d = tab === 'doctor';
-  return `<div class="login"><div class="box"><div class="logo"><b>P</b>Prime Academy</div>
+  return `<div class="login"><div class="box"><div class="logo"><b aria-label="شعار سجاد"></b><span>سجاد و السادس</span></div>
   <div class="tabs"><button class="${d ? '' : 'on'}" onclick="tab='student';err='';$('#v').value='';render()">طالب</button><button class="${d ? 'on' : ''}" onclick="tab='doctor';err='';$('#v').value='';render()">دكتور</button></div>
   <form onsubmit="login(event)">${d && cloud ? '<label for="em">البريد الإلكتروني</label><input id="em" type="email" autocomplete="username" required>' : ''}
   <label for="v">${d ? (cloud ? 'كلمة المرور' : 'كلمة مرور الدكتور') : 'كود التفعيل'}</label>
@@ -264,15 +375,15 @@ async function out() {
 }
 function go(p) { page = p; render(); }
 
-const shell = (items, body, who) => `<header><div class="logo"><b>P</b>Prime Academy</div><div class="who">${who}<button class="lnk" style="color:var(--mute)" onclick="out()">خروج</button></div></header>
+const shell = (items, body, who) => `<header><div class="logo"><b aria-label="شعار سجاد"></b><span>سجاد و السادس</span></div><div class="who">${who}<button class="lnk" style="color:var(--mute)" aria-label="تبديل الوضع" title="تبديل الوضع" onclick="toggleTheme()">☾</button><button class="lnk" style="color:var(--mute)" onclick="out()">خروج</button></div></header>
 <div class="shell"><nav>${items.map(([k, l, i, b]) => `<button class="${page === k ? 'on' : ''}" onclick="go('${k}')">${ic(i)}${l}${b ? `<span class="bdg">${b}</span>` : ''}</button>`).join('')}</nav><main>${body}</main></div>`;
 const avatar = (src, name) => `<label class="av" title="تغيير الصورة">${src ? `<img src="${esc(src)}" alt="">` : esc((name || '؟').trim()[0])}<input type="file" accept="image/*" class="sr" aria-label="تغيير الصورة" onchange="setAv(this)"></label>`;
 const chat = (g, title) => `<div class="box"><h3>${esc(title)}</h3><div class="chat">${db.msgs.filter(m => m.g === g).map(m => `<div class="m ${m.r === sess.role ? 'me' : ''}"><small>${m.av ? `<img class="pa" src="${esc(m.av)}" alt="">` : ''}${esc(m.n)} (${tm(m.t)})</small>${esc(m.x)}</div>`).join('') || '<p class="empty">لا توجد رسائل بعد.</p>'}</div>
-${sess.role === 'd' ? `<form class="c" onsubmit="send(event,'${g}')"><input id="mt" placeholder="اكتب رسالة للمجموعة" autocomplete="off" required><button class="btn">إرسال</button></form>` : '<p class="empty">هذه المجموعة للقراءة فقط، الدكتور وحده يكتب فيها.</p>'}</div>`;
+<form class="c" onsubmit="send(event,'${g}')"><input id="mt" placeholder="${sess.role === 'd' ? 'اكتب رسالة للمجموعة' : 'اكتب رسالتك للدكتور'}" autocomplete="off" maxlength="2000" required><button class="btn">إرسال</button></form></div>`;
 const filesBox = g => `<div class="box"><h3>ملفات PDF</h3>${sess.role === 'd' ? `<p><label>رفع ملف جديد: <input type="file" accept="application/pdf" onchange="upPdf(this,'${g}')"></label></p>` : ''}${db.files.filter(f => f.g === g).map(f => `<div class="fr"><span>${esc(f.name)}</span><span><button class="lnk" style="color:var(--blue)" onclick="viewPdf('${f.id}')">عرض</button>${sess.role === 'd' ? ` <button class="lnk" onclick="delFile('${f.id}')">حذف</button>` : ''}</span></div>`).join('') || '<p class="empty">لا توجد ملفات بعد.</p>'}</div>`;
 function send(e, g) {
-  e.preventDefault(); if (sess.role !== 'd') return; const x = $('#mt').value.trim(); if (!x) return; $('#mt').value = '';
-  const c = student(), o = {id: uid(), g, r: sess.role, n: c ? c.name : 'الدكتور', av: (c ? c.av : db.prof.av) || '', x, t: Date.now()}; put('msgs', o); render(); const i = $('#mt'); if (i) i.focus(); notifyInfo(g);   // تظهر الرسالة في المحادثة فوراً، والطلاب تصلهم لحظياً عبر Firestore + إشعار FCM
+  e.preventDefault(); if (!sess || !['d', 's'].includes(sess.role)) return; const field = $('#mt'); if (!field) return; const x = field.value.trim(); if (!x) return; field.value = '';
+  const c = sess.role === 's' ? student() : null, o = {id: uid(), g, r: sess.role, n: c ? c.name : 'الدكتور', av: (c ? c.av : db.prof.av) || '', x, t: Date.now()}; put('msgs', o); render(); const i = $('#mt'); if (i) i.focus(); if (sess.role === 'd') notifyInfo(g);   // رسالة الطالب تظهر للدكتور لحظياً عبر Firestore
 }
 async function up(file, folder, kind) {
   const fd = new FormData(); fd.append('file', file); fd.append('upload_preset', CLD.preset); fd.append('folder', folder);
@@ -312,9 +423,12 @@ function studentView(c) {
   let b; const u = page === 'msgs' ? (markSeen(), 0) : unread();
   if (page === 'home') {
     const n = db.notices[0];
-    b = pushCard() + (n ? `<div class="note"><strong>تبليغ من الدكتور</strong><p>${esc(n.x)}</p></div>` : '') + aiBox() +
+    b = `<section class="hero-sajjad">${brand(true)}<p class="hero-kicker">طريقك نحو التفوق يبدأ من هنا — السادس الإعدادي</p><div class="hero-actions"><a class="hero-primary" href="#courses" onclick="document.getElementById('courses').scrollIntoView({behavior:'smooth'});return false">تصفح الكورسات <span>←</span></a><a class="hero-free" href="#content-slot" onclick="document.getElementById('content-slot').scrollIntoView({behavior:'smooth'});return false">شاهد درساً مجانياً</a></div></section>` +
+      `<section class="stage-card"><div><span class="stage-tag">المرحلة الدراسية</span><h2>السادس الإعدادي</h2><p>${db.groups.some(x => x.id === c.g) ? 'مادة واحدة متاحة' : 'سيتم تحديث المواد والدروس باستمرار'}</p></div><a class="stage-link" href="#courses" onclick="document.getElementById('courses').scrollIntoView({behavior:'smooth'});return false">تصفح مواد المرحلة »</a></section>` +
+      `<section id="courses"><h3 class="section-heading"><span class="subject-icon">✦</span>السادس الإعدادي</h3><div class="course-tile"><span class="course-icon">▤</span><span><strong>${esc(gname(c.g) === '-' ? 'المادة الدراسية' : gname(c.g))}</strong><small>${db.files.filter(f => f.g === c.g).length} ملفاً تعليمياً متاحاً</small></span></div></section>` +
+      pushCard() + (n ? `<div class="note"><strong>تبليغ من الدكتور</strong><p>${esc(n.x)}</p></div>` : '') + aiBox() +
       `<h3>مصادر مساعدة إضافية</h3><div class="grid" style="margin-bottom:16px">${RES.map(([t, d, u]) => `<a href="${u}" target="_blank" rel="noopener"><strong>${t}</strong><br><small>${d}</small></a>`).join('')}</div>` +
-      `<section class="slot" id="content-slot"><h2>محتوى المادة</h2><p>هذه المساحة مخصصة للمحتوى. ستظهر هنا المحاضرات عند إضافتها.</p></section>`;
+      `<section class="slot" id="content-slot"><h2>محتوى المادة</h2><p>ستظهر هنا المحاضرات والدروس المجانية عند إضافتها.</p></section>`;
   } else if (page === 'msgs') {
     b = '<h1>الرسائل</h1>' + (db.groups.some(x => x.id === c.g) ? filesBox(c.g) + chat(c.g, gname(c.g)) : '<p class="empty">لم تُضف إلى مجموعة بعد. سيضيفك الدكتور قريباً.</p>') +
       (db.notices.length ? `<div class="box"><h3>التبليغات</h3>${db.notices.map(n => `<p>${esc(n.x)}<br><small style="color:var(--mute)">${new Date(n.t).toLocaleDateString('ar-IQ')}</small></p>`).join('')}</div>` : '');
@@ -388,7 +502,7 @@ function listen() {
 }
 async function boot() {
   if (FIREBASE_CONFIG.apiKey) {
-    $('#app').innerHTML = '<p class="empty" style="margin-top:40vh">جارٍ الاتصال...</p>';
+    $('#app').innerHTML = '<div style="max-width:760px;margin:16vh auto;padding:22px"><div class="skeleton" style="width:42%;height:20px;margin-bottom:24px"></div><div class="skeleton" style="height:170px;margin-bottom:18px;border-radius:22px"></div><div class="skeleton" style="width:70%;height:16px;margin-bottom:12px"></div><div class="skeleton" style="height:90px;border-radius:18px"></div><p class="empty">جارٍ تجهيز منصتك التعليمية...</p></div>';
     try {
       const B = 'https://www.gstatic.com/firebasejs/10.12.2/';
       const [a, f, u] = await Promise.all([import(B + 'firebase-app.js'), import(B + 'firebase-firestore.js'), import(B + 'firebase-auth.js')]);
@@ -415,6 +529,8 @@ function render() {
   const ch = $('.chat'); if (ch) ch.scrollTop = ch.scrollHeight;
 }
 boot();
+window.addEventListener('load', () => setTimeout(() => { const s = document.getElementById('splash'); if (s) s.classList.add('hide'); }, 1150));
+setTimeout(() => { const s = document.getElementById('splash'); if (s) s.classList.add('hide'); }, 2600);
 </script>
 </body>
 </html>
